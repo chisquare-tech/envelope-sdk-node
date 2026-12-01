@@ -46,6 +46,7 @@ export interface WebhookEvent {
 /** Every event type (the event catalog). */
 export type EventType =
   | "message.queued"
+  | "message.canceled"
   | "message.sent"
   | "message.delivered"
   | "message.deferred"
@@ -54,6 +55,7 @@ export type EventType =
   | "message.complained"
   | "message.suppressed"
   | "message.opened"
+  | "message.clicked"
   | "message.received"
   | "message.labeled"
   | "message.unlabeled"
@@ -118,11 +120,19 @@ export interface AliasView { address?: string; createdAt?: string; firstSender?:
 
 export interface Attachment { contentBase64?: string; contentId?: string; contentType?: string; filename?: string; }
 
+export interface AutoReply { enabled?: boolean; endsAt?: string; startsAt?: string; subject?: string; text?: string; }
+
 export interface AutomationAction { endpointId?: string; folder?: string; labelId?: string; templateId?: string; to?: string[]; type?: string; }
 
 export interface AutomationInput { actions?: AutomationAction[]; conditions?: Condition; description?: string; enabled?: boolean; name?: string; priority?: number; trigger?: string; }
 
-export interface BodyView { attachments?: ParsedAttachment[]; cc?: string[]; date?: string; from?: string[]; html?: string; id?: string; imagesLoaded?: boolean; linksUnwrapped?: number; messageId?: string; remoteImages?: number; subject?: string; text?: string; to?: string[]; trackersBlocked?: TrackerBlock[]; truncated?: boolean; unsubscribe?: string; }
+export interface BatchError { code?: string; message?: string; status?: number; }
+
+export interface BatchItem { error?: BatchError; index?: number; result?: SendResult; }
+
+export interface BatchMessage { attachments?: Attachment[]; bcc?: string[]; cc?: string[]; from?: string; fromName?: string; headers?: Record<string, string>; html?: string; idempotencyKey?: string; inReplyTo?: string; locale?: string; sendAt?: string; signature?: boolean; subject?: string; templateId?: string; text?: string; threadId?: string; to?: string[]; trackClicks?: boolean; trackOpens?: boolean; variables?: Record<string, unknown>; }
+
+export interface BodyView { attachments?: ParsedAttachment[]; cc?: string[]; date?: string; from?: string[]; html?: string; id?: string; imagesLoaded?: boolean; linksUnwrapped?: number; messageId?: string; remoteImages?: number; subject?: string; text?: string; to?: string[]; trackersBlocked?: TrackerBlock[]; truncated?: boolean; trust?: TrustView; unsubscribe?: string; }
 
 export interface CapturedView { apiKeyId?: string; createdAt?: string; direction?: string; expiresAt?: string; from?: string; headers?: Record<string, string[]>; html?: string; id?: string; inboxId?: string; messageId?: string; raw?: string; sizeBytes?: number; subject?: string; text?: string; to?: unknown; }
 
@@ -148,9 +158,13 @@ export interface FolderChoice { exclude?: boolean; sourcePath?: string; sourceUs
 
 export interface FolderView { count?: number; createdAt?: string; id?: string; inboxId?: string; name?: string; system?: boolean; unread?: number; }
 
+export interface Forwarding { state?: string; to?: string; }
+
+export interface InboxSettings { autoReply?: AutoReply; forwarding?: Forwarding; mailboxId?: string; signatureHtml?: string; signatureText?: string; }
+
 export interface InboxView { address?: string; createdAt?: string; displayName?: string; domainId?: string; id?: string; localPart?: string; metadata?: unknown; sandbox?: boolean; }
 
-export interface IndexRow { auth?: unknown; deleted?: boolean; direction?: string; folder?: string; folderId?: string; from?: string; headerMessageId?: string; id?: string; inReplyTo?: string; labels?: unknown; mailboxId?: string; messageId?: string; receivedAt?: string; resurfaceAt?: string; rev?: number; seen?: boolean; simulated?: boolean; sizeBytes?: number; spamScore?: number; starred?: boolean; subject?: string; tag?: string; threadId?: string; to?: unknown; trashedAt?: string; triageState?: string; updatedAt?: string; }
+export interface IndexRow { auth?: unknown; deleted?: boolean; direction?: string; folder?: string; folderId?: string; from?: string; headerMessageId?: string; id?: string; inReplyTo?: string; labels?: unknown; mailboxId?: string; messageId?: string; receivedAt?: string; resurfaceAt?: string; rev?: number; seen?: boolean; simulated?: boolean; sizeBytes?: number; spamScore?: number; starred?: boolean; subject?: string; surfacedAt?: string; tag?: string; threadId?: string; to?: unknown; trashedAt?: string; triageState?: string; updatedAt?: string; }
 
 export interface LabelRow { color?: string; createdAt?: string; description?: string; id?: string; imapFolder?: string; mailboxId?: string; name?: string; }
 
@@ -170,25 +184,29 @@ export interface Policy { aliasesEnabled?: boolean; assistantReadsMail?: boolean
 
 export interface ReadReceiptPrefRow { allow?: boolean; id?: string; mailboxId?: string; sender?: string; updatedAt?: string; }
 
-export interface RenderedTemplate { html?: string; missing?: string[]; subject?: string; text?: string; version?: number; }
+export interface RenderedTemplate { html?: string; locale?: string; missing?: string[]; subject?: string; text?: string; version?: number; }
 
 export interface ReplayResult { queued?: number; }
 
-export interface SendResult { id?: string; recipients?: string[]; status?: string; suppressed?: string[]; threadId?: string; }
+export interface SendResult { id?: string; recipients?: string[]; sendAt?: string; status?: string; suppressed?: string[]; threadId?: string; }
 
 export interface SuppressionRow { address?: string; createdAt?: string; domainId?: string; id?: string; mailboxId?: string; reason?: string; workspaceId?: string; }
 
+export interface TemplateLocale { html?: string; subject?: string; text?: string; }
+
 export interface TemplateVariable { description?: string; name?: string; required?: boolean; type?: string; }
 
-export interface TemplateVersionView { createdAt?: string; createdBy?: string; html?: string; subject?: string; templateId?: string; text?: string; variables?: TemplateVariable[]; version?: number; }
+export interface TemplateVersionView { createdAt?: string; createdBy?: string; html?: string; locales?: Record<string, TemplateLocale>; subject?: string; templateId?: string; text?: string; variables?: TemplateVariable[]; version?: number; }
 
-export interface TemplateView { createdAt?: string; currentVersion?: number; html?: string; id?: string; name?: string; status?: string; subject?: string; text?: string; updatedAt?: string; variables?: TemplateVariable[]; variablesUsed?: string[]; }
+export interface TemplateView { createdAt?: string; currentVersion?: number; html?: string; id?: string; locales?: Record<string, TemplateLocale>; name?: string; status?: string; subject?: string; text?: string; updatedAt?: string; variables?: TemplateVariable[]; variablesUsed?: string[]; }
 
 export interface ThreadView { archived?: boolean; createdAt?: string; folders?: string[]; id?: string; inboxId?: string; labels?: string[]; lastMessageAt?: string; messageCount?: number; messages?: IndexRow[]; participants?: unknown; starred?: boolean; subject?: string; unreadCount?: number; }
 
 export interface TrackerBlock { domain?: string; type?: string; }
 
 export interface TrackerEventRow { blocked?: boolean; createdAt?: string; id?: string; mailboxId?: string; messageId?: string; senderDomain?: string; trackerDomain?: string; trackerType?: string; }
+
+export interface TrustView { domain?: string; international?: boolean; looksLike?: string; verified?: boolean; }
 
 export interface UsernameStatus { address?: string; available?: boolean; detail?: string; reason?: string; username?: string; }
 
@@ -215,10 +233,11 @@ export type DomainsUpdatePolicyRequest = { dailyQuota?: number; maxMessageBytes?
 export type DraftsSaveDraftRequest = { attachments?: Attachment[]; cc?: string[]; inReplyTo?: string; mailboxId?: string; replaces?: string; subject?: string; text?: string; to?: string[]; };
 export type FoldersCreateRequest = { inboxId?: string; name?: string; };
 export type FoldersUpdateRequest = { name?: string; };
-export type InboxUpdateRequest = { folder?: string; labels?: string[]; seen?: boolean; starred?: boolean; triageState?: string; };
+export type InboxUpdateRequest = { folder?: string; labels?: string[]; resurfaceAt?: string; seen?: boolean; starred?: boolean; triageState?: string; };
 export type InboxesCreateRequest = { displayName?: string; domainId?: string; localPart?: string; metadata?: Record<string, unknown>; };
 export type InboxesBulkRequest = { domainId?: string; localParts?: string[]; };
 export type InboxesUpdateRequest = { displayName?: string; metadata?: Record<string, unknown>; };
+export type InboxesUpdateSettingRequest = { autoReply?: AutoReply; forwardTo?: string; signatureHtml?: string; signatureText?: string; };
 export type InboxesSimulateRequest = { attachments?: Attachment[]; from?: string; fromName?: string; html?: string; inReplyTo?: string; references?: string[]; subject?: string; text?: string; };
 export type LabelsCreateRequest = { color?: string; description?: string; mailboxId?: string; name?: string; };
 export type LabelsUpdateRequest = { color?: string; description?: string; name?: string; };
@@ -227,7 +246,8 @@ export type MailboxesGrantAccessRequest = { rights?: string; userId?: string; };
 export type MailboxesSetAvatarRequest = { dataBase64?: string; };
 export type MailboxesCreateCredentialRequest = { label?: string; };
 export type MailboxesSetNameRequest = { displayName?: string; };
-export type MessagesSendRequest = { attachments?: Attachment[]; bcc?: string[]; cc?: string[]; from?: string; fromName?: string; headers?: Record<string, string>; html?: string; inReplyTo?: string; mailboxId?: string; subject?: string; templateId?: string; text?: string; threadId?: string; to?: string[]; variables?: Record<string, unknown>; };
+export type MessagesSendRequest = { attachments?: Attachment[]; bcc?: string[]; cc?: string[]; from?: string; fromName?: string; headers?: Record<string, string>; html?: string; inReplyTo?: string; locale?: string; mailboxId?: string; sendAt?: string; signature?: boolean; subject?: string; templateId?: string; text?: string; threadId?: string; to?: string[]; trackClicks?: boolean; trackOpens?: boolean; variables?: Record<string, unknown>; };
+export type MessagesSendBatchRequest = { messages?: BatchMessage[]; };
 export type MessagesBulkRequest = { addLabels?: string[]; folder?: string; ids?: string[]; removeLabels?: string[]; seen?: boolean; starred?: boolean; };
 export type MessagesPatchMessageRequest = { addLabels?: string[]; folder?: string; removeLabels?: string[]; seen?: boolean; starred?: boolean; };
 export type MigrationsCreateRequest = { labelPolicy?: string; mode?: string; scope?: string; secret?: string; source?: unknown; sourceKind?: string; };
@@ -243,9 +263,9 @@ export type ProjectCreateKeyRequest = { domainId?: string; name?: string; scopes
 export type PushSubscribeRequest = { endpoint?: string; keys?: { auth?: string; p256dh?: string; }; mailboxId?: string; };
 export type PushUnsubscribeRequest = { endpoint?: string; };
 export type SuppressionsAddRequest = { address?: string; domainId?: string; reason?: string; };
-export type TemplatesCreateRequest = { html?: string; name?: string; subject?: string; text?: string; variables?: TemplateVariable[]; };
-export type TemplatesUpdateRequest = { html?: string; name?: string; subject?: string; text?: string; variables?: TemplateVariable[]; };
-export type TemplatesRenderRequest = { draft?: boolean; variables?: Record<string, unknown>; version?: number; };
+export type TemplatesCreateRequest = { html?: string; locales?: Record<string, TemplateLocale>; name?: string; subject?: string; text?: string; variables?: TemplateVariable[]; };
+export type TemplatesUpdateRequest = { html?: string; locales?: Record<string, TemplateLocale>; name?: string; subject?: string; text?: string; variables?: TemplateVariable[]; };
+export type TemplatesRenderRequest = { draft?: boolean; locale?: string; variables?: Record<string, unknown>; version?: number; };
 export type ThreadsPatchThreadRequest = { addLabels?: string[]; archived?: boolean; folder?: string; removeLabels?: string[]; seen?: boolean; starred?: boolean; };
 export type WebhooksCreateRequest = { description?: string; eventTypes?: string[]; filters?: WebhookFilters; url?: string; };
 export type WebhooksUpdateRequest = { description?: string; eventTypes?: string[]; filters?: WebhookFilters; url?: string; };
@@ -386,6 +406,8 @@ export declare class InboxAPI {
   attachment(id: string, index: string): Promise<unknown>;
   /** Get a message's displayable body Fetched on demand, never stored by the Gateway. HTML is sanitized (scripts, forms, remote styles removed); tracking pixels are removed outright; remote images are blocked unless `images=proxy`, in which case they load through a signed privacy proxy. */
   body(id: string, options?: { images?: string }): Promise<BodyView>;
+  /** Download the original message (.eml) The message exactly as stored (RFC 5322), served as a message/rfc822 download. */
+  raw(id: string): Promise<unknown>;
 }
 
 export declare class InboxesAPI {
@@ -401,6 +423,10 @@ export declare class InboxesAPI {
   update(id: string, body: InboxesUpdateRequest): Promise<InboxView>;
   /** Get (inboxes:read) or delete (inboxes:write) an inbox */
   delete(id: string): Promise<InboxView>;
+  /** Get an inbox's settings */
+  getSetting(id: string): Promise<InboxSettings>;
+  /** Change an inbox's settings The signature is added to every send from the inbox (text and HTML) unless the send passes signature: false. The auto-reply answers each sender at most once every 4 days, and never mailing lists, automatic mail or unauthenticated senders (RFC 3834). forwardTo emails that address a confirmation link; forwarding starts once it is followed, resending each message from th… */
+  updateSetting(id: string, body: InboxesUpdateSettingRequest): Promise<InboxSettings>;
   /** Simulate an inbound message to a sandbox inbox (test mode) Writes the message into an inbox on the project's sandbox domain as if it had arrived: it is indexed, threaded (send inReplyTo / references to reply into a thread), emits message.received (data.simulated = true, authentication results none) and reaches your webhooks. Nothing touches the internet. Counts toward the test-mode daily cap (1… */
   simulate(id: string, body: InboxesSimulateRequest): Promise<IndexRow>;
 }
@@ -457,14 +483,18 @@ export declare class MailboxesAPI {
 export declare class MessagesAPI {
   /** List messages of your inboxes, or captured test messages Newest first, metadata only (the body is GET /inbox/{id}/body); filter by inbox, thread, label, folder, sender and time (RFC 3339). With captured=true, lists the project's captured test-mode sends and simulated inbound mail instead (kept 7 days; open one with GET /captured/{id}). Pass meta.nextCursor back as `cursor`. Scope messages:read. */
   listMessages(options?: { captured?: boolean; cursor?: string; folder?: string; from?: string; inboxId?: string; label?: string; limit?: number; since?: string; threadId?: string; until?: string }): Promise<Page<IndexRow>>;
-  /** Send a message Accepted (202) once durably queued; delivery is asynchronous — follow it with GET /messages/{id}/trace or webhooks. Send an Idempotency-Key header to make retries safe (24 h; reuse with a different body is 409). Use templateId + variables instead of subject/text/html to render a template. */
+  /** Send a message Accepted (202) once durably queued; delivery is asynchronous — follow it with GET /messages/{id}/trace or webhooks. Send an Idempotency-Key header to make retries safe (24 h; reuse with a different body is 409). Use templateId + variables instead of subject/text/html to render a template. Set sendAt (a minute to 30 days ahead) to schedule it; POST /messages/{id}/cancel stops it… */
   send(body: MessagesSendRequest, options?: { idempotencyKey?: string }): Promise<SendResult>;
+  /** Send up to 100 messages Each message is sent on its own, as POST /messages would (an idempotencyKey per message makes retries safe): the answer (207) lists, in order, each one's result or error. */
+  sendBatch(body: MessagesSendBatchRequest): Promise<BatchItem[]>;
   /** Organize up to 100 messages at once, in one transaction */
   bulk(body: MessagesBulkRequest): Promise<IndexRow[]>;
   /** Get a message, or (…/trace) its ordered event timeline */
   get(id: string): Promise<MessageView>;
   /** Organize a message in an inbox Set read or starred state (inboxes:write), move it to a system folder or a custom folder id (folders:write), add or remove labels (labels:write). Emits message.moved, message.labeled and message.unlabeled for each change. */
   patchMessage(id: string, body: MessagesPatchMessageRequest): Promise<IndexRow[]>;
+  /** Cancel a scheduled message Stops a message sent with sendAt before it goes; 409 once it is on its way. */
+  cancel(id: string): Promise<Record<string, unknown>>;
   /** Get a message, or (…/trace) its ordered event timeline */
   trace(id: string): Promise<MessageView>;
 }
@@ -604,7 +634,7 @@ export declare class SuppressionsAPI {
 export declare class TemplatesAPI {
   /** List templates (templates:read) */
   list(options?: { cursor?: string; limit?: number }): Promise<Page<TemplateView>>;
-  /** Create a template (as a draft) subject, html and text are Handlebars-compatible: {{name}} (HTML-escaped in html), {{{raw}}}, {{#if}}/{{else}}, {{#unless}}, {{#each}} with @index/@key, {{#with}}, {{lookup}}. Partials and custom helpers are refused. `variables` is an optional schema (name, type, required). Publish it before sending with templateId. Scope templates:write. */
+  /** Create a template (as a draft) subject, html and text are Handlebars-compatible: {{name}} (HTML-escaped in html), {{{raw}}}, {{#if}}/{{else}}, {{#unless}}, {{#each}} with @index/@key, {{#with}}, {{lookup}}. Partials and custom helpers are refused. `variables` is an optional schema (name, type, required). `locales` holds the subject, html and text again per language tag; a send's locale picks th… */
   create(body: TemplatesCreateRequest): Promise<TemplateView>;
   /** Get (templates:read), delete or publish (templates:write) a template Publishing snapshots the draft as the next version; sends use the current published version. */
   get(id: string): Promise<TemplateView>;

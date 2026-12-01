@@ -1,6 +1,6 @@
 {
   "name": "@chisquare-tech/envelope-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The Envelope API for Node.js: send and receive mail, inboxes, domains, webhooks.",
   "type": "module",
   "main": "./index.js",

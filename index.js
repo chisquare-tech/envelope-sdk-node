@@ -203,6 +203,9 @@ class InboxAPI {
   body(id, options = {}) {
     return request(this.c, "GET", `/inbox/${encodeURIComponent(id)}/body`, { query: { "images": options.images }, headers: {  }, body: undefined, binary: false, paged: false });
   }
+  raw(id) {
+    return request(this.c, "GET", `/inbox/${encodeURIComponent(id)}/raw`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
 }
 
 class InboxesAPI {
@@ -224,6 +227,12 @@ class InboxesAPI {
   }
   delete(id) {
     return request(this.c, "DELETE", `/inboxes/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  getSetting(id) {
+    return request(this.c, "GET", `/inboxes/${encodeURIComponent(id)}/settings`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  updateSetting(id, body) {
+    return request(this.c, "PUT", `/inboxes/${encodeURIComponent(id)}/settings`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
   }
   simulate(id, body) {
     return request(this.c, "POST", `/inboxes/${encodeURIComponent(id)}/simulate`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
@@ -310,6 +319,9 @@ class MessagesAPI {
   send(body, options = {}) {
     return request(this.c, "POST", `/messages`, { query: {  }, headers: { "Idempotency-Key": options.idempotencyKey }, body: body, binary: false, paged: false });
   }
+  sendBatch(body) {
+    return request(this.c, "POST", `/messages/batch`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
+  }
   bulk(body) {
     return request(this.c, "POST", `/messages/bulk`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
   }
@@ -318,6 +330,9 @@ class MessagesAPI {
   }
   patchMessage(id, body) {
     return request(this.c, "PATCH", `/messages/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
+  }
+  cancel(id) {
+    return request(this.c, "POST", `/messages/${encodeURIComponent(id)}/cancel`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
   }
   trace(id) {
     return request(this.c, "GET", `/messages/${encodeURIComponent(id)}/trace`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
