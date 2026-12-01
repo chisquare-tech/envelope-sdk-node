@@ -1,0 +1,14 @@
+{
+  "name": "@chisquare-tech/envelope-sdk",
+  "version": "0.1.0",
+  "description": "The Envelope API for Node.js: send and receive mail, inboxes, domains, webhooks.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "files": ["index.js", "index.d.ts", "runtime.js", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.js", "typecheck": "tsc -p tsconfig.json" },
+  "license": "MIT",
+  "repository": "github:chisquare-tech/envelope-sdk-node"
+}
