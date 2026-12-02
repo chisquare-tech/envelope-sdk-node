@@ -136,6 +136,9 @@ class DomainsAPI {
   updatePolicy(id, body) {
     return request(this.c, "PUT", `/domains/${encodeURIComponent(id)}/policy`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
   }
+  reissue(id) {
+    return request(this.c, "POST", `/domains/${encodeURIComponent(id)}/records/reissue`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
   resume(id) {
     return request(this.c, "POST", `/domains/${encodeURIComponent(id)}/resume`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
   }
@@ -491,6 +494,12 @@ class ProjectAPI {
   constructor(c) { this.c = c; }
   project() {
     return request(this.c, "GET", `/project`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  getBrand() {
+    return request(this.c, "GET", `/project/brand`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  checkBrand() {
+    return request(this.c, "POST", `/project/brand/check`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
   }
   listKeys() {
     return request(this.c, "GET", `/project/keys`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
