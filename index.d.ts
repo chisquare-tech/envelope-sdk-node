@@ -66,6 +66,7 @@ export type EventType =
   | "inbox.created"
   | "inbox.updated"
   | "inbox.deleted"
+  | "project.brand_verified"
   | "subaccount.created"
   | "subaccount.updated"
   | "subaccount.deleted"
@@ -139,6 +140,8 @@ export interface BatchItem { error?: BatchError; index?: number; result?: SendRe
 export interface BatchMessage { attachments?: Attachment[]; bcc?: string[]; cc?: string[]; from?: string; fromName?: string; headers?: Record<string, string>; html?: string; idempotencyKey?: string; inReplyTo?: string; locale?: string; sendAt?: string; signature?: boolean; subject?: string; templateId?: string; text?: string; threadId?: string; to?: string[]; trackClicks?: boolean; trackOpens?: boolean; variables?: Record<string, unknown>; }
 
 export interface BodyView { attachments?: ParsedAttachment[]; cc?: string[]; date?: string; from?: string[]; html?: string; id?: string; imagesLoaded?: boolean; linksUnwrapped?: number; messageId?: string; remoteImages?: number; subject?: string; text?: string; to?: string[]; trackersBlocked?: TrackerBlock[]; truncated?: boolean; trust?: TrustView; unsubscribe?: string; }
+
+export interface BrandView { createdAt?: string; dkimSelector?: string; dmarcRua?: string; domain?: string; lastCheckedAt?: string; noticeSender?: string; noticeTemplates?: unknown; records?: DNSRecord[]; status?: string; updatedAt?: string; verifiedAt?: string; }
 
 export interface CapturedView { apiKeyId?: string; createdAt?: string; direction?: string; expiresAt?: string; from?: string; headers?: Record<string, string[]>; html?: string; id?: string; inboxId?: string; messageId?: string; raw?: string; sizeBytes?: number; subject?: string; text?: string; to?: unknown; }
 
@@ -376,6 +379,8 @@ export declare class DomainsAPI {
   policy(id: string): Promise<unknown>;
   /** Update policy */
   updatePolicy(id: string, body: DomainsUpdatePolicyRequest): Promise<unknown>;
+  /** Move a sub-account's domain onto your brand For a domain made before your brand verified: its MX, SPF and DMARC records name your brand and a DKIM key under your brand's selector is staged; publish the new records and verify. The old ones keep working until then, and the old key retires a week after the new one signs. Scope domains:write. */
+  reissue(id: string): Promise<DomainView>;
   /** Resume */
   resume(id: string): Promise<unknown>;
   /** Suspend */
@@ -618,6 +623,10 @@ export declare class PrivacyAPI {
 export declare class ProjectAPI {
   /** Project */
   project(): Promise<unknown>;
+  /** Get, or (POST …/check) check, your brand Your white-label brand: its domain, DKIM selector, DMARC reporting address, notice sender and templates, and the records to publish once under it (mx., spf., imap., smtp., mail., track.). Once they verify (project.brand_verified), your sub-accounts' new domains are made under the brand. It is set in the dashboard (with a fresh authenticator code) and c… */
+  getBrand(): Promise<BrandView>;
+  /** Get, or (POST …/check) check, your brand Your white-label brand: its domain, DKIM selector, DMARC reporting address, notice sender and templates, and the records to publish once under it (mx., spf., imap., smtp., mail., track.). Once they verify (project.brand_verified), your sub-accounts' new domains are made under the brand. It is set in the dashboard (with a fresh authenticator code) and c… */
+  checkBrand(): Promise<BrandView>;
   /** List keys */
   listKeys(): Promise<unknown>;
   /** Create key */
