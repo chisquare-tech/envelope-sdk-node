@@ -588,6 +588,9 @@ class UsageAPI {
   usage() {
     return request(this.c, "GET", `/usage`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
   }
+  emailUsage() {
+    return request(this.c, "GET", `/usage/emails`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
 }
 
 class WebhooksAPI {

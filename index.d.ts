@@ -668,6 +668,8 @@ export declare class ThreadsAPI {
 export declare class UsageAPI {
   /** Usage */
   usage(): Promise<unknown>;
+  /** Email usage */
+  emailUsage(): Promise<unknown>;
 }
 
 export declare class WebhooksAPI {
