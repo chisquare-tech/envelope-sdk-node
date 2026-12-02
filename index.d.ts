@@ -66,6 +66,12 @@ export type EventType =
   | "inbox.created"
   | "inbox.updated"
   | "inbox.deleted"
+  | "subaccount.created"
+  | "subaccount.updated"
+  | "subaccount.deleted"
+  | "subaccount.suspended"
+  | "subaccount.resumed"
+  | "subaccount.limit_reached"
   | "domain.created"
   | "domain.verified"
   | "domain.deleted"
@@ -114,7 +120,7 @@ export type EventType =
   | "migration.failed"
   | "migration.completed";
 
-export interface APIKeyRow { createdAt?: string; domainId?: string; id?: string; inboxIds?: unknown; lastUsedAt?: string; mode?: string; name?: string; parentId?: string; prefix?: string; revokedAt?: string; scope?: string; scopes?: unknown; workspaceId?: string; }
+export interface APIKeyRow { createdAt?: string; domainId?: string; id?: string; inboxIds?: unknown; lastUsedAt?: string; mode?: string; name?: string; parentId?: string; prefix?: string; revokedAt?: string; scope?: string; scopes?: unknown; subaccountId?: string; workspaceId?: string; }
 
 export interface AliasView { address?: string; createdAt?: string; firstSender?: string; flagged?: boolean; id?: string; killedAt?: string; label?: string; lastReceivedAt?: string; lastSender?: string; mailboxId?: string; origin?: string; receivedCount?: number; sendersSeen?: unknown; status?: string; tag?: string; }
 
@@ -140,7 +146,7 @@ export interface ClientServer { imapHost?: string; imapPort?: number; smtpHost?:
 
 export interface Condition { all?: Condition[]; any?: Condition[]; field?: string; not?: Condition; op?: string; value?: unknown; }
 
-export interface CreatedAPIKey { createdAt?: string; domainId?: string; id?: string; inboxIds?: unknown; lastUsedAt?: string; mode?: string; name?: string; parentId?: string; prefix?: string; revokedAt?: string; scope?: string; scopes?: unknown; secret?: string; workspaceId?: string; }
+export interface CreatedAPIKey { createdAt?: string; domainId?: string; id?: string; inboxIds?: unknown; lastUsedAt?: string; mode?: string; name?: string; parentId?: string; prefix?: string; revokedAt?: string; scope?: string; scopes?: unknown; secret?: string; subaccountId?: string; workspaceId?: string; }
 
 export interface CreatedClientCredential { address?: string; createdAt?: string; id?: string; label?: string; lastUsedAt?: string; mailboxId?: string; prefix?: string; secret?: string; server?: ClientServer; }
 
@@ -148,11 +154,11 @@ export interface CreatedWebhookEndpoint { consecutiveFailures?: number; createdA
 
 export interface DNSRecord { host?: string; priority?: number; purpose?: string; reason?: string; required?: boolean; status?: string; type?: string; value?: string; }
 
-export interface DomainView { catchAllInboxId?: string; createdAt?: string; dkimRotatedAt?: string; dkimSelector?: string; dkimSelectorNext?: string; dnsRecords?: DNSRecord[]; domain?: string; id?: string; lastCheckedAt?: string; managed?: boolean; movedTo?: string; receivingReady?: boolean; region?: string; sendingReady?: boolean; status?: string; suspendedAt?: string; verifiedAt?: string; workspaceId?: string; }
+export interface DomainView { catchAllInboxId?: string; createdAt?: string; dkimRotatedAt?: string; dkimSelector?: string; dkimSelectorNext?: string; dnsRecords?: DNSRecord[]; domain?: string; id?: string; lastCheckedAt?: string; managed?: boolean; movedTo?: string; receivingReady?: boolean; region?: string; sendingReady?: boolean; status?: string; subaccountId?: string; suspendedAt?: string; verifiedAt?: string; workspaceId?: string; }
 
 export interface DryRunEvent { data?: Record<string, unknown>; type?: string; }
 
-export interface EventRow { chainDepth?: number; createdAt?: string; data?: unknown; id?: string; messageRef?: string; resourceId?: string; resourceType?: string; source?: string; sourceRef?: string; status?: string; type?: string; workspaceId?: string; }
+export interface EventRow { chainDepth?: number; createdAt?: string; data?: unknown; id?: string; messageRef?: string; resourceId?: string; resourceType?: string; source?: string; sourceRef?: string; status?: string; subaccountId?: string; type?: string; workspaceId?: string; }
 
 export interface FolderChoice { exclude?: boolean; sourcePath?: string; sourceUser?: string; target?: string; }
 
@@ -190,6 +196,12 @@ export interface ReplayResult { queued?: number; }
 
 export interface SendResult { id?: string; recipients?: string[]; sendAt?: string; status?: string; suppressed?: string[]; threadId?: string; }
 
+export interface SubaccountRow { createdAt?: string; dailyMessages?: number; externalId?: string; id?: string; maxDomains?: number; maxMailboxes?: number; metadata?: unknown; monthlyMessages?: number; name?: string; notifyEmail?: string; status?: string; suspendReason?: string; updatedAt?: string; }
+
+export interface SubaccountUsage { days?: SubaccountUsageDay[]; domains?: number; emails?: number; externalId?: string; mailboxes?: number; month?: string; received?: number; sent?: number; subaccountId?: string; }
+
+export interface SubaccountUsageDay { day?: string; received?: number; sent?: number; }
+
 export interface SuppressionRow { address?: string; createdAt?: string; domainId?: string; id?: string; mailboxId?: string; reason?: string; workspaceId?: string; }
 
 export interface TemplateLocale { html?: string; subject?: string; text?: string; }
@@ -214,7 +226,7 @@ export interface WebhookDeliveryRow { attemptLog?: unknown; attempts?: number; c
 
 export interface WebhookEndpointView { consecutiveFailures?: number; createdAt?: string; description?: string; disabled?: boolean; eventTypes?: string[]; failingSince?: string; filters?: WebhookFilters; id?: string; secretRotatedAt?: string; url?: string; workspaceId?: string; }
 
-export interface WebhookFilters { domain?: string; inbox?: string; tag?: string; }
+export interface WebhookFilters { domain?: string; inbox?: string; subaccount_ids?: string[]; tag?: string; }
 
 export type ApikeysCreateRequest = { domainId?: string; inboxIds?: string[]; mode?: string; name?: string; scope?: string; scopes?: string[]; };
 export type AutomationsCreateRequest = { actions?: AutomationAction[]; conditions?: Condition; description?: string; enabled?: boolean; name?: string; priority?: number; trigger?: string; };
@@ -262,6 +274,10 @@ export type PrivacySetReceiptPrefRequest = { allow?: boolean; mailboxId?: string
 export type ProjectCreateKeyRequest = { domainId?: string; name?: string; scopes?: string[]; };
 export type PushSubscribeRequest = { endpoint?: string; keys?: { auth?: string; p256dh?: string; }; mailboxId?: string; };
 export type PushUnsubscribeRequest = { endpoint?: string; };
+export type SubaccountsCreateRequest = { externalId?: string; metadata?: Record<string, unknown>; name?: string; notifyEmail?: string; };
+export type SubaccountsUpdateRequest = { externalId?: string; metadata?: Record<string, unknown>; name?: string; notifyEmail?: string; };
+export type SubaccountsCreateKeyRequest = { mode?: string; name?: string; scopes?: string[]; };
+export type SubaccountsSetLimitsRequest = { dailyMessages?: number; maxDomains?: number; maxMailboxes?: number; monthlyMessages?: number; };
 export type SuppressionsAddRequest = { address?: string; domainId?: string; reason?: string; };
 export type TemplatesCreateRequest = { html?: string; locales?: Record<string, TemplateLocale>; name?: string; subject?: string; text?: string; variables?: TemplateVariable[]; };
 export type TemplatesUpdateRequest = { html?: string; locales?: Record<string, TemplateLocale>; name?: string; subject?: string; text?: string; variables?: TemplateVariable[]; };
@@ -606,6 +622,8 @@ export declare class ProjectAPI {
   listKeys(): Promise<unknown>;
   /** Create key */
   createKey(body: ProjectCreateKeyRequest, options?: { idempotencyKey?: string }): Promise<unknown>;
+  /** Every sub-account's usage in a month, as CSV One row per sub-account and one for your own mail; the emails column adds up to the emails Envelope bills the project for that month. month is YYYY-MM. Scope subaccounts:read. */
+  usageCSV(options?: { month?: string }): Promise<string>;
 }
 
 export declare class PushAPI {
@@ -620,6 +638,29 @@ export declare class PushAPI {
 export declare class SendingAPI {
   /** Sending */
   sending(options?: { domain?: string; from?: string; groupBy?: string; inbox?: string; interval?: string; metric?: string; tag?: string; template?: string; to?: string }): Promise<unknown>;
+}
+
+export declare class SubaccountsAPI {
+  /** List sub-accounts Oldest first; filter by external_id or status (active, suspended); pass meta.nextCursor back as `cursor`. Scope subaccounts:read. */
+  list(options?: { cursor?: string; externalId?: string; limit?: string; status?: string }): Promise<Page<SubaccountRow>>;
+  /** Create a sub-account A sub-account is one of your own customers: it owns domains (and through them mailboxes, inboxes, messages and events) and has its own keys, limits, usage and suspension. externalId is your id for it, unique in the project (409 conflict). Idempotency-Key replays the same body. Your plan's `subaccounts` allowance caps the count (409 plan_limit). Scope subaccounts:write. */
+  create(body: SubaccountsCreateRequest, options?: { idempotencyKey?: string }): Promise<SubaccountRow>;
+  /** Get (by id or externalId) or delete a sub-account Deleting needs the sub-account to have no domains (409 subaccount_not_empty) and revokes its keys. Scopes subaccounts:read, subaccounts:write. */
+  get(id: string): Promise<SubaccountRow>;
+  /** Change a sub-account's name, externalId, metadata or notifyEmail Fields left out are kept. Scope subaccounts:write. */
+  update(id: string, body: SubaccountsUpdateRequest): Promise<SubaccountRow>;
+  /** Get (by id or externalId) or delete a sub-account Deleting needs the sub-account to have no domains (409 subaccount_not_empty) and revokes its keys. Scopes subaccounts:read, subaccounts:write. */
+  delete(id: string): Promise<SubaccountRow>;
+  /** Make a key for a sub-account The key acts only for this sub-account: other sub-accounts' and your own resources answer 404. Its scopes are a subset of yours, never keys:write or subaccounts:*; it is in your key's mode, revoked with your key and when the sub-account is deleted. It may add domains to its sub-account. The secret is shown once. Scope keys:write or subaccounts:write. */
+  createKey(id: string, body: SubaccountsCreateKeyRequest, options?: { idempotencyKey?: string }): Promise<CreatedAPIKey>;
+  /** Set a sub-account's limits maxDomains, maxMailboxes, dailyMessages, monthlyMessages; null is no limit of its own below your plan's. Your plan is checked first, then the sub-account's: creates past a limit answer 409 subaccount_limit, sends 429 limit_reached with Retry-After; subaccount.limit_reached is sent once per limit and period. Its sending ramp and bounce and complaint thresholds are its … */
+  setLimits(id: string, body: SubaccountsSetLimitsRequest): Promise<SubaccountRow>;
+  /** Suspend or resume a sub-account Suspending stops every one of its domains on the mail-server (no sending, no receiving) with reason `business`; resuming starts them again. subaccount.suspended / subaccount.resumed follow. Scope subaccounts:write. */
+  resume(id: string): Promise<SubaccountRow>;
+  /** Suspend or resume a sub-account Suspending stops every one of its domains on the mail-server (no sending, no receiving) with reason `business`; resuming starts them again. subaccount.suspended / subaccount.resumed follow. Scope subaccounts:write. */
+  suspend(id: string): Promise<SubaccountRow>;
+  /** A sub-account's usage in a month Billable emails as Envelope bills you for them (each recipient of a live send, each message delivered to an inbox), sent and received per day, and the domains and mailboxes it holds now. month is YYYY-MM (default this month, UTC). Scope subaccounts:read. */
+  usage(id: string, options?: { month?: string }): Promise<SubaccountUsage>;
 }
 
 export declare class SuppressionsAPI {
@@ -726,6 +767,7 @@ export declare class Envelope {
   readonly project: ProjectAPI;
   readonly push: PushAPI;
   readonly sending: SendingAPI;
+  readonly subaccounts: SubaccountsAPI;
   readonly suppressions: SuppressionsAPI;
   readonly templates: TemplatesAPI;
   readonly threads: ThreadsAPI;

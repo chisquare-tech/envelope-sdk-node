@@ -498,6 +498,9 @@ class ProjectAPI {
   createKey(body, options = {}) {
     return request(this.c, "POST", `/project/keys`, { query: {  }, headers: { "Idempotency-Key": options.idempotencyKey }, body: body, binary: false, paged: false });
   }
+  usageCSV(options = {}) {
+    return request(this.c, "GET", `/project/usage/subaccounts.csv`, { query: { "month": options.month }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
 }
 
 class PushAPI {
@@ -517,6 +520,40 @@ class SendingAPI {
   constructor(c) { this.c = c; }
   sending(options = {}) {
     return request(this.c, "GET", `/sending`, { query: { "domain": options.domain, "from": options.from, "groupBy": options.groupBy, "inbox": options.inbox, "interval": options.interval, "metric": options.metric, "tag": options.tag, "template": options.template, "to": options.to }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+}
+
+class SubaccountsAPI {
+  constructor(c) { this.c = c; }
+  list(options = {}) {
+    return request(this.c, "GET", `/subaccounts`, { query: { "cursor": options.cursor, "external_id": options.externalId, "limit": options.limit, "status": options.status }, headers: {  }, body: undefined, binary: false, paged: true });
+  }
+  create(body, options = {}) {
+    return request(this.c, "POST", `/subaccounts`, { query: {  }, headers: { "Idempotency-Key": options.idempotencyKey }, body: body, binary: false, paged: false });
+  }
+  get(id) {
+    return request(this.c, "GET", `/subaccounts/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  update(id, body) {
+    return request(this.c, "PATCH", `/subaccounts/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
+  }
+  delete(id) {
+    return request(this.c, "DELETE", `/subaccounts/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  createKey(id, body, options = {}) {
+    return request(this.c, "POST", `/subaccounts/${encodeURIComponent(id)}/keys`, { query: {  }, headers: { "Idempotency-Key": options.idempotencyKey }, body: body, binary: false, paged: false });
+  }
+  setLimits(id, body) {
+    return request(this.c, "PUT", `/subaccounts/${encodeURIComponent(id)}/limits`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
+  }
+  resume(id) {
+    return request(this.c, "POST", `/subaccounts/${encodeURIComponent(id)}/resume`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  suspend(id) {
+    return request(this.c, "POST", `/subaccounts/${encodeURIComponent(id)}/suspend`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  usage(id, options = {}) {
+    return request(this.c, "GET", `/subaccounts/${encodeURIComponent(id)}/usage`, { query: { "month": options.month }, headers: {  }, body: undefined, binary: false, paged: false });
   }
 }
 
@@ -664,6 +701,7 @@ export class Envelope {
     this.project = new ProjectAPI(c);
     this.push = new PushAPI(c);
     this.sending = new SendingAPI(c);
+    this.subaccounts = new SubaccountsAPI(c);
     this.suppressions = new SuppressionsAPI(c);
     this.templates = new TemplatesAPI(c);
     this.threads = new ThreadsAPI(c);
