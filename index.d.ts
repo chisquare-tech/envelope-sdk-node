@@ -64,6 +64,8 @@ export type EventType =
   | "thread.updated"
   | "thread.archived"
   | "inbox.created"
+  | "inbox.sending_paused"
+  | "inbox.sending_resumed"
   | "inbox.updated"
   | "inbox.deleted"
   | "project.brand_verified"
@@ -169,11 +171,17 @@ export interface FolderView { count?: number; createdAt?: string; id?: string; i
 
 export interface Forwarding { state?: string; to?: string; }
 
+export interface HostingLimits { domains?: number; mailboxes?: number; }
+
+export interface InboxHealth { bounceRate?: number; bounced?: number; complained?: number; complaintRate?: number; delivered?: number; pausedAt?: string; reason?: string; resumeAllowed?: boolean; sendingPaused?: boolean; sent?: number; sentToday?: number; }
+
 export interface InboxSettings { autoReply?: AutoReply; forwarding?: Forwarding; mailboxId?: string; signatureHtml?: string; signatureText?: string; }
 
-export interface InboxView { address?: string; createdAt?: string; displayName?: string; domainId?: string; id?: string; localPart?: string; metadata?: unknown; sandbox?: boolean; }
+export interface InboxView { address?: string; createdAt?: string; dailyLimit?: number; displayName?: string; domainId?: string; health?: InboxHealth; id?: string; localPart?: string; metadata?: unknown; sandbox?: boolean; }
 
 export interface IndexRow { auth?: unknown; deleted?: boolean; direction?: string; folder?: string; folderId?: string; from?: string; headerMessageId?: string; id?: string; inReplyTo?: string; labels?: unknown; mailboxId?: string; messageId?: string; receivedAt?: string; resurfaceAt?: string; rev?: number; seen?: boolean; simulated?: boolean; sizeBytes?: number; spamScore?: number; starred?: boolean; subject?: string; surfacedAt?: string; tag?: string; threadId?: string; to?: unknown; trashedAt?: string; triageState?: string; updatedAt?: string; }
+
+export interface KeyReach { derived?: boolean; domainId?: string; id?: string; scopes?: string[]; }
 
 export interface LabelRow { color?: string; createdAt?: string; description?: string; id?: string; imapFolder?: string; mailboxId?: string; name?: string; }
 
@@ -191,6 +199,10 @@ export interface PersonChoice { cohort?: number; deliveryEmail?: string; include
 
 export interface Policy { aliasesEnabled?: boolean; assistantReadsMail?: boolean; clientAccess?: boolean; crmReadsMail?: boolean; readReceiptsAllowed?: boolean; recallEnabled?: boolean; retentionDays?: number; sendLimitPerDay?: number; spamSensitivity?: string; }
 
+export interface ProjectSending { dailyLimit?: number; pausedAt?: string; sentToday?: number; stage?: string; }
+
+export interface ProjectView { id?: string; key?: KeyReach; kind?: string; mode?: string; sending?: ProjectSending; usage?: Usage; }
+
 export interface ReadReceiptPrefRow { allow?: boolean; id?: string; mailboxId?: string; sender?: string; updatedAt?: string; }
 
 export interface RenderedTemplate { html?: string; locale?: string; missing?: string[]; subject?: string; text?: string; version?: number; }
@@ -199,7 +211,7 @@ export interface ReplayResult { queued?: number; }
 
 export interface SendResult { id?: string; recipients?: string[]; sendAt?: string; status?: string; suppressed?: string[]; threadId?: string; }
 
-export interface SubaccountRow { createdAt?: string; dailyMessages?: number; externalId?: string; id?: string; maxDomains?: number; maxMailboxes?: number; metadata?: unknown; monthlyMessages?: number; name?: string; notifyEmail?: string; status?: string; suspendReason?: string; updatedAt?: string; }
+export interface SubaccountRow { createdAt?: string; dailyMessages?: number; externalId?: string; id?: string; maxDomains?: number; maxMailboxes?: number; metadata?: unknown; monthlyMessages?: number; name?: string; notifyEmail?: string; rampMax?: number; rampStart?: number; status?: string; suspendReason?: string; updatedAt?: string; }
 
 export interface SubaccountUsage { days?: SubaccountUsageDay[]; domains?: number; emails?: number; externalId?: string; mailboxes?: number; month?: string; received?: number; sent?: number; subaccountId?: string; }
 
@@ -222,6 +234,8 @@ export interface TrackerBlock { domain?: string; type?: string; }
 export interface TrackerEventRow { blocked?: boolean; createdAt?: string; id?: string; mailboxId?: string; messageId?: string; senderDomain?: string; trackerDomain?: string; trackerType?: string; }
 
 export interface TrustView { domain?: string; international?: boolean; looksLike?: string; verified?: boolean; }
+
+export interface Usage { domains?: number; hostedMailboxes?: number; inboxes?: number; limits?: HostingLimits; receivedThisMonth?: number; sentThisMonth?: number; since?: string; }
 
 export interface UsernameStatus { address?: string; available?: boolean; detail?: string; reason?: string; username?: string; }
 
@@ -247,9 +261,10 @@ export type DraftsSaveDraftRequest = { attachments?: Attachment[]; cc?: string[]
 export type FoldersCreateRequest = { inboxId?: string; name?: string; };
 export type FoldersUpdateRequest = { name?: string; };
 export type InboxUpdateRequest = { folder?: string; labels?: string[]; resurfaceAt?: string; seen?: boolean; starred?: boolean; triageState?: string; };
-export type InboxesCreateRequest = { displayName?: string; domainId?: string; localPart?: string; metadata?: Record<string, unknown>; };
+export type InboxesCreateRequest = { dailyLimit?: number; displayName?: string; domainId?: string; localPart?: string; metadata?: Record<string, unknown>; };
 export type InboxesBulkRequest = { domainId?: string; localParts?: string[]; };
-export type InboxesUpdateRequest = { displayName?: string; metadata?: Record<string, unknown>; };
+export type InboxesUpdatePutRequest = { dailyLimit?: number; displayName?: string; metadata?: Record<string, unknown>; };
+export type InboxesUpdateRequest = { dailyLimit?: number; displayName?: string; metadata?: Record<string, unknown>; };
 export type InboxesUpdateSettingRequest = { autoReply?: AutoReply; forwardTo?: string; signatureHtml?: string; signatureText?: string; };
 export type InboxesSimulateRequest = { attachments?: Attachment[]; from?: string; fromName?: string; html?: string; inReplyTo?: string; references?: string[]; subject?: string; text?: string; };
 export type LabelsCreateRequest = { color?: string; description?: string; mailboxId?: string; name?: string; };
@@ -278,7 +293,7 @@ export type PushUnsubscribeRequest = { endpoint?: string; };
 export type SubaccountsCreateRequest = { externalId?: string; metadata?: Record<string, unknown>; name?: string; notifyEmail?: string; };
 export type SubaccountsUpdateRequest = { externalId?: string; metadata?: Record<string, unknown>; name?: string; notifyEmail?: string; };
 export type SubaccountsCreateKeyRequest = { mode?: string; name?: string; scopes?: string[]; };
-export type SubaccountsSetLimitsRequest = { dailyMessages?: number; maxDomains?: number; maxMailboxes?: number; monthlyMessages?: number; };
+export type SubaccountsSetLimitsRequest = { dailyMessages?: number; maxDomains?: number; maxMailboxes?: number; monthlyMessages?: number; rampMax?: number; rampStart?: number; };
 export type SuppressionsAddRequest = { address?: string; domainId?: string; reason?: string; };
 export type TemplatesCreateRequest = { html?: string; locales?: Record<string, TemplateLocale>; name?: string; subject?: string; text?: string; variables?: TemplateVariable[]; };
 export type TemplatesUpdateRequest = { html?: string; locales?: Record<string, TemplateLocale>; name?: string; subject?: string; text?: string; variables?: TemplateVariable[]; };
@@ -432,16 +447,20 @@ export declare class InboxAPI {
 export declare class InboxesAPI {
   /** List inboxes Oldest first; pass meta.nextCursor back as `cursor`. Scope inboxes:read. */
   list(options?: { cursor?: string; domainId?: string; limit?: number }): Promise<Page<InboxView>>;
-  /** Create an inbox An inbox is an address on one of your domains that the API sends from and receives into. It has no password and cannot be used from a mail app. On the project's sandbox domain it receives only simulated mail (POST /inboxes/{id}/simulate). Scope inboxes:write. */
+  /** Create an inbox An inbox is an address on one of your domains that the API sends from and receives into. It has no password and cannot be used from a mail app. On the project's sandbox domain it receives only simulated mail (POST /inboxes/{id}/simulate). dailyLimit (optional) is its own daily sending limit, checked after the project's and its sub-account's: past it a send answers 429 limit_reac… */
   create(body: InboxesCreateRequest): Promise<InboxView>;
   /** Bulk */
   bulk(body: InboxesBulkRequest): Promise<unknown>;
-  /** Get (inboxes:read) or delete (inboxes:write) an inbox */
+  /** Get (inboxes:read) or delete (inboxes:write) an inbox GET returns health: the inbox's last 7 days of sending (sent, delivered, bounced, complained, their rates, sentToday) and whether its sending is paused, with the reason. */
   get(id: string): Promise<InboxView>;
-  /** Change an inbox's display name or metadata (inboxes:write) */
+  /** Change an inbox's display name, metadata or daily limit (inboxes:write) dailyLimit sets the inbox's own daily sending limit; null removes it. */
+  updatePut(id: string, body: InboxesUpdatePutRequest): Promise<InboxView>;
+  /** Change an inbox's display name, metadata or daily limit (inboxes:write) dailyLimit sets the inbox's own daily sending limit; null removes it. */
   update(id: string, body: InboxesUpdateRequest): Promise<InboxView>;
-  /** Get (inboxes:read) or delete (inboxes:write) an inbox */
+  /** Get (inboxes:read) or delete (inboxes:write) an inbox GET returns health: the inbox's last 7 days of sending (sent, delivered, bounced, complained, their rates, sentToday) and whether its sending is paused, with the reason. */
   delete(id: string): Promise<InboxView>;
+  /** Resume an inbox's sending An inbox whose bounces or complaints run high is paused (inbox.sending_paused); check its list, then resume it here. A second pause within 7 days answers 403 support_required: support resumes it. Scope inboxes:write. */
+  resumeSending(id: string): Promise<InboxView>;
   /** Get an inbox's settings */
   getSetting(id: string): Promise<InboxSettings>;
   /** Change an inbox's settings The signature is added to every send from the inbox (text and HTML) unless the send passes signature: false. The auto-reply answers each sender at most once every 4 days, and never mailing lists, automatic mail or unauthenticated senders (RFC 3834). forwardTo emails that address a confirmation link; forwarding starts once it is followed, resending each message from th… */
@@ -619,8 +638,8 @@ export declare class PrivacyAPI {
 }
 
 export declare class ProjectAPI {
-  /** Project */
-  project(): Promise<unknown>;
+  /** The project Its mode, usage this month, sending (its own daily limit and today's count; staff set a reseller project's limit) and the calling key's reach. */
+  project(): Promise<ProjectView>;
   /** Get, or (POST …/check) check, your brand Your white-label brand: its domain, DKIM selector, DMARC reporting address, notice sender and templates, and the records to publish once under it (mx., spf., imap., smtp., mail., track.). Once they verify (project.brand_verified), your sub-accounts' new domains are made under the brand. It is set in the dashboard (with a fresh authenticator code) and c… */
   getBrand(): Promise<BrandView>;
   /** Get, or (POST …/check) check, your brand Your white-label brand: its domain, DKIM selector, DMARC reporting address, notice sender and templates, and the records to publish once under it (mx., spf., imap., smtp., mail., track.). Once they verify (project.brand_verified), your sub-accounts' new domains are made under the brand. It is set in the dashboard (with a fresh authenticator code) and c… */
@@ -660,7 +679,7 @@ export declare class SubaccountsAPI {
   delete(id: string): Promise<SubaccountRow>;
   /** Make a key for a sub-account The key acts only for this sub-account: other sub-accounts' and your own resources answer 404. Its scopes are a subset of yours, never keys:write or subaccounts:*; it is in your key's mode, revoked with your key and when the sub-account is deleted. It may add domains to its sub-account. The secret is shown once. Scope keys:write or subaccounts:write. */
   createKey(id: string, body: SubaccountsCreateKeyRequest, options?: { idempotencyKey?: string; xStepUp?: string }): Promise<CreatedAPIKey>;
-  /** Set a sub-account's limits maxDomains, maxMailboxes, dailyMessages, monthlyMessages; null is no limit of its own below your plan's. Your plan is checked first, then the sub-account's: creates past a limit answer 409 subaccount_limit, sends 429 limit_reached with Retry-After; subaccount.limit_reached is sent once per limit and period. Its sending ramp and bounce and complaint thresholds are its … */
+  /** Set a sub-account's limits maxDomains, maxMailboxes, dailyMessages, monthlyMessages; null is no limit of its own below your plan's. rampStart is where its daily sending limit starts (between 50 and the project's daily limit), rampMax how far it ramps. Your plan is checked first, then the sub-account's: creates past a limit answer 409 subaccount_limit, sends 429 limit_reached with Retry-After; s… */
   setLimits(id: string, body: SubaccountsSetLimitsRequest): Promise<SubaccountRow>;
   /** Suspend or resume a sub-account Suspending stops every one of its domains on the mail-server (no sending, no receiving) with reason `business`; resuming starts them again. subaccount.suspended / subaccount.resumed follow. Scope subaccounts:write. */
   resume(id: string): Promise<SubaccountRow>;
