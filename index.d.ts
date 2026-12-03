@@ -263,8 +263,8 @@ export type FoldersUpdateRequest = { name?: string; };
 export type InboxUpdateRequest = { folder?: string; labels?: string[]; resurfaceAt?: string; seen?: boolean; starred?: boolean; triageState?: string; };
 export type InboxesCreateRequest = { dailyLimit?: number; displayName?: string; domainId?: string; localPart?: string; metadata?: Record<string, unknown>; };
 export type InboxesBulkRequest = { domainId?: string; localParts?: string[]; };
+export type InboxesUpdatePutRequest = { dailyLimit?: number; displayName?: string; metadata?: Record<string, unknown>; };
 export type InboxesUpdateRequest = { dailyLimit?: number; displayName?: string; metadata?: Record<string, unknown>; };
-export type InboxesInboxesUpdatePatchInboxesIDRequest = { dailyLimit?: number; displayName?: string; metadata?: Record<string, unknown>; };
 export type InboxesUpdateSettingRequest = { autoReply?: AutoReply; forwardTo?: string; signatureHtml?: string; signatureText?: string; };
 export type InboxesSimulateRequest = { attachments?: Attachment[]; from?: string; fromName?: string; html?: string; inReplyTo?: string; references?: string[]; subject?: string; text?: string; };
 export type LabelsCreateRequest = { color?: string; description?: string; mailboxId?: string; name?: string; };
@@ -454,9 +454,9 @@ export declare class InboxesAPI {
   /** Get (inboxes:read) or delete (inboxes:write) an inbox GET returns health: the inbox's last 7 days of sending (sent, delivered, bounced, complained, their rates, sentToday) and whether its sending is paused, with the reason. */
   get(id: string): Promise<InboxView>;
   /** Change an inbox's display name, metadata or daily limit (inboxes:write) dailyLimit sets the inbox's own daily sending limit; null removes it. */
-  update(id: string, body: InboxesUpdateRequest): Promise<InboxView>;
+  updatePut(id: string, body: InboxesUpdatePutRequest): Promise<InboxView>;
   /** Change an inbox's display name, metadata or daily limit (inboxes:write) dailyLimit sets the inbox's own daily sending limit; null removes it. */
-  inboxesUpdate_patch_inboxes_id(id: string, body: InboxesInboxesUpdatePatchInboxesIDRequest): Promise<InboxView>;
+  update(id: string, body: InboxesUpdateRequest): Promise<InboxView>;
   /** Get (inboxes:read) or delete (inboxes:write) an inbox GET returns health: the inbox's last 7 days of sending (sent, delivered, bounced, complained, their rates, sentToday) and whether its sending is paused, with the reason. */
   delete(id: string): Promise<InboxView>;
   /** Resume an inbox's sending An inbox whose bounces or complaints run high is paused (inbox.sending_paused); check its list, then resume it here. A second pause within 7 days answers 403 support_required: support resumes it. Scope inboxes:write. */

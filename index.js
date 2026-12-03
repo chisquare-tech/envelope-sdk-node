@@ -225,10 +225,10 @@ class InboxesAPI {
   get(id) {
     return request(this.c, "GET", `/inboxes/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
   }
-  update(id, body) {
+  updatePut(id, body) {
     return request(this.c, "PUT", `/inboxes/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
   }
-  inboxesUpdate_patch_inboxes_id(id, body) {
+  update(id, body) {
     return request(this.c, "PATCH", `/inboxes/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
   }
   delete(id) {
