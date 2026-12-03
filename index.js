@@ -226,10 +226,16 @@ class InboxesAPI {
     return request(this.c, "GET", `/inboxes/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
   }
   update(id, body) {
+    return request(this.c, "PUT", `/inboxes/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
+  }
+  inboxesUpdate_patch_inboxes_id(id, body) {
     return request(this.c, "PATCH", `/inboxes/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
   }
   delete(id) {
     return request(this.c, "DELETE", `/inboxes/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  resumeSending(id) {
+    return request(this.c, "POST", `/inboxes/${encodeURIComponent(id)}/sending/resume`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
   }
   getSetting(id) {
     return request(this.c, "GET", `/inboxes/${encodeURIComponent(id)}/settings`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
