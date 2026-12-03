@@ -240,9 +240,7 @@ export type DomainsCreateRequest = { domain?: string; };
 export type DomainsCatchAllRequest = { inboxId?: string; };
 export type DomainsConnectRequest = { provider?: string; token?: string; zoneId?: string; };
 export type DomainsCreateMailboxRequest = { displayName?: string; localPart?: string; };
-export type DomainsDeleteMailboxRequest = { displayName?: string; localPart?: string; };
 export type DomainsCreateCredentialRequest = { label?: string; };
-export type DomainsRevokeCredentialRequest = { label?: string; };
 export type DomainsMoveRequest = { to?: string; };
 export type DomainsUpdatePolicyRequest = { dailyQuota?: number; maxMessageBytes?: number; retentionDays?: number; spamQuarantineThreshold?: number; spamRejectThreshold?: number; };
 export type DraftsSaveDraftRequest = { attachments?: Attachment[]; cc?: string[]; inReplyTo?: string; mailboxId?: string; replaces?: string; subject?: string; text?: string; to?: string[]; };
@@ -339,8 +337,8 @@ export declare class DomainsAPI {
   checkManaged(options?: { label?: string }): Promise<unknown>;
   /** Get a domain, or (POST …/verify) re-check its DNS */
   get(id: string, options?: { xStepUp?: string }): Promise<DomainView>;
-  /** Get a domain, or (POST …/verify) re-check its DNS */
-  delete(id: string, options?: { xStepUp?: string }): Promise<DomainView>;
+  /** Remove a domain Mail to it and from it stops. A domain that still has mailboxes or inboxes is refused with 409 domain_not_empty unless force=true, which removes them too. A person in the dashboard confirms with a step-up. Scope domains:write. */
+  delete(id: string, options?: { force?: boolean; xStepUp?: string }): Promise<unknown>;
   /** Catch all */
   catchAll(id: string, body: DomainsCatchAllRequest): Promise<unknown>;
   /** Rotate dkim */
@@ -366,13 +364,13 @@ export declare class DomainsAPI {
   /** Mailbox */
   mailbox(id: string, mailboxId: string, options?: { idempotencyKey?: string }): Promise<unknown>;
   /** Delete mailbox */
-  deleteMailbox(id: string, mailboxId: string, body: DomainsDeleteMailboxRequest, options?: { idempotencyKey?: string }): Promise<unknown>;
+  deleteMailbox(id: string, mailboxId: string): Promise<unknown>;
   /** Credentials */
   credentials(id: string, mailboxId: string, options?: { xStepUp?: string }): Promise<unknown>;
   /** Create credential */
   createCredential(id: string, mailboxId: string, body: DomainsCreateCredentialRequest, options?: { xStepUp?: string }): Promise<unknown>;
   /** Revoke credential */
-  revokeCredential(id: string, mailboxId: string, credentialId: string, body: DomainsRevokeCredentialRequest, options?: { xStepUp?: string }): Promise<unknown>;
+  revokeCredential(id: string, mailboxId: string, credentialId: string, options?: { xStepUp?: string }): Promise<unknown>;
   /** Move */
   move(id: string, body: DomainsMoveRequest): Promise<unknown>;
   /** Policy */
@@ -661,7 +659,7 @@ export declare class SubaccountsAPI {
   /** Get (by id or externalId) or delete a sub-account Deleting needs the sub-account to have no domains (409 subaccount_not_empty) and revokes its keys. Scopes subaccounts:read, subaccounts:write. */
   delete(id: string): Promise<SubaccountRow>;
   /** Make a key for a sub-account The key acts only for this sub-account: other sub-accounts' and your own resources answer 404. Its scopes are a subset of yours, never keys:write or subaccounts:*; it is in your key's mode, revoked with your key and when the sub-account is deleted. It may add domains to its sub-account. The secret is shown once. Scope keys:write or subaccounts:write. */
-  createKey(id: string, body: SubaccountsCreateKeyRequest, options?: { idempotencyKey?: string }): Promise<CreatedAPIKey>;
+  createKey(id: string, body: SubaccountsCreateKeyRequest, options?: { idempotencyKey?: string; xStepUp?: string }): Promise<CreatedAPIKey>;
   /** Set a sub-account's limits maxDomains, maxMailboxes, dailyMessages, monthlyMessages; null is no limit of its own below your plan's. Your plan is checked first, then the sub-account's: creates past a limit answer 409 subaccount_limit, sends 429 limit_reached with Retry-After; subaccount.limit_reached is sent once per limit and period. Its sending ramp and bounce and complaint thresholds are its … */
   setLimits(id: string, body: SubaccountsSetLimitsRequest): Promise<SubaccountRow>;
   /** Suspend or resume a sub-account Suspending stops every one of its domains on the mail-server (no sending, no receiving) with reason `business`; resuming starts them again. subaccount.suspended / subaccount.resumed follow. Scope subaccounts:write. */
