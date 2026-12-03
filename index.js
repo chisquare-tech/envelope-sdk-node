@@ -77,7 +77,7 @@ class DomainsAPI {
     return request(this.c, "GET", `/domains/${encodeURIComponent(id)}`, { query: {  }, headers: { "X-Step-Up": options.xStepUp }, body: undefined, binary: false, paged: false });
   }
   delete(id, options = {}) {
-    return request(this.c, "DELETE", `/domains/${encodeURIComponent(id)}`, { query: {  }, headers: { "X-Step-Up": options.xStepUp }, body: undefined, binary: false, paged: false });
+    return request(this.c, "DELETE", `/domains/${encodeURIComponent(id)}`, { query: { "force": options.force }, headers: { "X-Step-Up": options.xStepUp }, body: undefined, binary: false, paged: false });
   }
   catchAll(id, body) {
     return request(this.c, "PUT", `/domains/${encodeURIComponent(id)}/catch-all`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
@@ -115,8 +115,8 @@ class DomainsAPI {
   mailbox(id, mailboxId, options = {}) {
     return request(this.c, "GET", `/domains/${encodeURIComponent(id)}/mailboxes/${encodeURIComponent(mailboxId)}`, { query: {  }, headers: { "Idempotency-Key": options.idempotencyKey }, body: undefined, binary: false, paged: false });
   }
-  deleteMailbox(id, mailboxId, body, options = {}) {
-    return request(this.c, "DELETE", `/domains/${encodeURIComponent(id)}/mailboxes/${encodeURIComponent(mailboxId)}`, { query: {  }, headers: { "Idempotency-Key": options.idempotencyKey }, body: body, binary: false, paged: false });
+  deleteMailbox(id, mailboxId) {
+    return request(this.c, "DELETE", `/domains/${encodeURIComponent(id)}/mailboxes/${encodeURIComponent(mailboxId)}`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
   }
   credentials(id, mailboxId, options = {}) {
     return request(this.c, "GET", `/domains/${encodeURIComponent(id)}/mailboxes/${encodeURIComponent(mailboxId)}/credentials`, { query: {  }, headers: { "X-Step-Up": options.xStepUp }, body: undefined, binary: false, paged: false });
@@ -124,8 +124,8 @@ class DomainsAPI {
   createCredential(id, mailboxId, body, options = {}) {
     return request(this.c, "POST", `/domains/${encodeURIComponent(id)}/mailboxes/${encodeURIComponent(mailboxId)}/credentials`, { query: {  }, headers: { "X-Step-Up": options.xStepUp }, body: body, binary: false, paged: false });
   }
-  revokeCredential(id, mailboxId, credentialId, body, options = {}) {
-    return request(this.c, "DELETE", `/domains/${encodeURIComponent(id)}/mailboxes/${encodeURIComponent(mailboxId)}/credentials/${encodeURIComponent(credentialId)}`, { query: {  }, headers: { "X-Step-Up": options.xStepUp }, body: body, binary: false, paged: false });
+  revokeCredential(id, mailboxId, credentialId, options = {}) {
+    return request(this.c, "DELETE", `/domains/${encodeURIComponent(id)}/mailboxes/${encodeURIComponent(mailboxId)}/credentials/${encodeURIComponent(credentialId)}`, { query: {  }, headers: { "X-Step-Up": options.xStepUp }, body: undefined, binary: false, paged: false });
   }
   move(id, body) {
     return request(this.c, "POST", `/domains/${encodeURIComponent(id)}/move`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
@@ -550,7 +550,7 @@ class SubaccountsAPI {
     return request(this.c, "DELETE", `/subaccounts/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
   }
   createKey(id, body, options = {}) {
-    return request(this.c, "POST", `/subaccounts/${encodeURIComponent(id)}/keys`, { query: {  }, headers: { "Idempotency-Key": options.idempotencyKey }, body: body, binary: false, paged: false });
+    return request(this.c, "POST", `/subaccounts/${encodeURIComponent(id)}/keys`, { query: {  }, headers: { "Idempotency-Key": options.idempotencyKey, "X-Step-Up": options.xStepUp }, body: body, binary: false, paged: false });
   }
   setLimits(id, body) {
     return request(this.c, "PUT", `/subaccounts/${encodeURIComponent(id)}/limits`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
