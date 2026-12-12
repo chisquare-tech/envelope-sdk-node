@@ -76,6 +76,9 @@ class DomainsAPI {
   get(id, options = {}) {
     return request(this.c, "GET", `/domains/${encodeURIComponent(id)}`, { query: {  }, headers: { "X-Step-Up": options.xStepUp }, body: undefined, binary: false, paged: false });
   }
+  update(id, body) {
+    return request(this.c, "PATCH", `/domains/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
+  }
   delete(id, options = {}) {
     return request(this.c, "DELETE", `/domains/${encodeURIComponent(id)}`, { query: { "force": options.force }, headers: { "X-Step-Up": options.xStepUp }, body: undefined, binary: false, paged: false });
   }
