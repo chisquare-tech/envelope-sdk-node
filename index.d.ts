@@ -78,6 +78,7 @@ export type EventType =
   | "domain.created"
   | "domain.verified"
   | "domain.deleted"
+  | "domain.updated"
   | "domain.suspended"
   | "domain.resumed"
   | "domain.catch_all_updated"
@@ -159,7 +160,11 @@ export interface CreatedWebhookEndpoint { consecutiveFailures?: number; createdA
 
 export interface DNSRecord { host?: string; priority?: number; purpose?: string; reason?: string; required?: boolean; status?: string; type?: string; value?: string; }
 
-export interface DomainView { catchAllInboxId?: string; createdAt?: string; dkimRotatedAt?: string; dkimSelector?: string; dkimSelectorNext?: string; dnsRecords?: DNSRecord[]; domain?: string; id?: string; lastCheckedAt?: string; managed?: boolean; movedTo?: string; receivingReady?: boolean; region?: string; sendingReady?: boolean; status?: string; subaccountId?: string; suspendedAt?: string; verifiedAt?: string; workspaceId?: string; }
+export interface DomainTracking { clicks?: boolean; opens?: boolean; }
+
+export interface DomainTrackingPatch { clicks?: boolean; opens?: boolean; }
+
+export interface DomainView { catchAllInboxId?: string; createdAt?: string; dkimRotatedAt?: string; dkimSelector?: string; dkimSelectorNext?: string; dnsRecords?: DNSRecord[]; domain?: string; id?: string; lastCheckedAt?: string; managed?: boolean; metadata?: unknown; movedTo?: string; receivingReady?: boolean; region?: string; sendingReady?: boolean; status?: string; subaccountId?: string; suspendedAt?: string; tracking?: DomainTracking; verifiedAt?: string; workspaceId?: string; }
 
 export interface DryRunEvent { data?: Record<string, unknown>; type?: string; }
 
@@ -179,7 +184,7 @@ export interface InboxSettings { autoReply?: AutoReply; forwarding?: Forwarding;
 
 export interface InboxView { address?: string; createdAt?: string; dailyLimit?: number; displayName?: string; domainId?: string; health?: InboxHealth; id?: string; localPart?: string; metadata?: unknown; sandbox?: boolean; }
 
-export interface IndexRow { auth?: unknown; deleted?: boolean; direction?: string; folder?: string; folderId?: string; from?: string; headerMessageId?: string; id?: string; inReplyTo?: string; labels?: unknown; mailboxId?: string; messageId?: string; receivedAt?: string; resurfaceAt?: string; rev?: number; seen?: boolean; simulated?: boolean; sizeBytes?: number; spamScore?: number; starred?: boolean; subject?: string; surfacedAt?: string; tag?: string; threadId?: string; to?: unknown; trashedAt?: string; triageState?: string; updatedAt?: string; }
+export interface IndexRow { auth?: unknown; deleted?: boolean; direction?: string; folder?: string; folderId?: string; from?: string; headerMessageId?: string; id?: string; inReplyTo?: string; labels?: unknown; mailboxId?: string; messageId?: string; receivedAt?: string; resurfaceAt?: string; rev?: number; seen?: boolean; simulated?: boolean; sizeBytes?: number; spamScore?: number; starred?: boolean; status?: string; subject?: string; surfacedAt?: string; tag?: string; threadId?: string; to?: unknown; trashedAt?: string; triageState?: string; updatedAt?: string; }
 
 export interface KeyReach { derived?: boolean; domainId?: string; id?: string; scopes?: string[]; }
 
@@ -201,7 +206,7 @@ export interface Policy { aliasesEnabled?: boolean; assistantReadsMail?: boolean
 
 export interface ProjectSending { dailyLimit?: number; pausedAt?: string; sentToday?: number; stage?: string; }
 
-export interface ProjectView { id?: string; key?: KeyReach; kind?: string; mode?: string; sending?: ProjectSending; usage?: Usage; }
+export interface ProjectView { id?: string; key?: KeyReach; kind?: string; mode?: string; sending?: ProjectSending; testMode?: TestModeUse; usage?: Usage; }
 
 export interface ReadReceiptPrefRow { allow?: boolean; id?: string; mailboxId?: string; sender?: string; updatedAt?: string; }
 
@@ -227,6 +232,8 @@ export interface TemplateVersionView { createdAt?: string; createdBy?: string; h
 
 export interface TemplateView { createdAt?: string; currentVersion?: number; html?: string; id?: string; locales?: Record<string, TemplateLocale>; name?: string; status?: string; subject?: string; text?: string; updatedAt?: string; variables?: TemplateVariable[]; variablesUsed?: string[]; }
 
+export interface TestModeUse { capturedToday?: number; dailyCap?: number; }
+
 export interface ThreadView { archived?: boolean; createdAt?: string; folders?: string[]; id?: string; inboxId?: string; labels?: string[]; lastMessageAt?: string; messageCount?: number; messages?: IndexRow[]; participants?: unknown; starred?: boolean; subject?: string; unreadCount?: number; }
 
 export interface TrackerBlock { domain?: string; type?: string; }
@@ -251,6 +258,7 @@ export type AutomationsTestDraftRequest = { event?: DryRunEvent; messageId?: str
 export type AutomationsUpdateRequest = { actions?: AutomationAction[]; conditions?: Condition; description?: string; enabled?: boolean; name?: string; priority?: number; trigger?: string; };
 export type AutomationsTestRequest = { event?: DryRunEvent; messageId?: string; rule?: AutomationInput; };
 export type DomainsCreateRequest = { domain?: string; };
+export type DomainsUpdateRequest = { metadata?: Record<string, unknown>; tracking?: DomainTrackingPatch; };
 export type DomainsCatchAllRequest = { inboxId?: string; };
 export type DomainsConnectRequest = { provider?: string; token?: string; zoneId?: string; };
 export type DomainsCreateMailboxRequest = { displayName?: string; localPart?: string; };
@@ -352,6 +360,8 @@ export declare class DomainsAPI {
   checkManaged(options?: { label?: string }): Promise<unknown>;
   /** Get a domain, or (POST …/verify) re-check its DNS */
   get(id: string, options?: { xStepUp?: string }): Promise<DomainView>;
+  /** Update a domain's metadata or default tracking metadata (your own key-values, at most 4 KB) replaces the domain's. tracking.opens and tracking.clicks set what a send from this domain does when it leaves trackOpens or trackClicks out; a field left out stays as it is, and both start off. Emits domain.updated. Scope domains:write. */
+  update(id: string, body: DomainsUpdateRequest): Promise<DomainView>;
   /** Remove a domain Mail to it and from it stops. A domain that still has mailboxes or inboxes is refused with 409 domain_not_empty unless force=true, which removes them too. A person in the dashboard confirms with a step-up. Scope domains:write. */
   delete(id: string, options?: { force?: boolean; xStepUp?: string }): Promise<unknown>;
   /** Catch all */
