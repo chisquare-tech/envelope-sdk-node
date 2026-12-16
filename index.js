@@ -267,6 +267,13 @@ class LabelsAPI {
   }
 }
 
+class LogsAPI {
+  constructor(c) { this.c = c; }
+  logs(options = {}) {
+    return request(this.c, "GET", `/logs`, { query: { "cursor": options.cursor, "key": options.key, "limit": options.limit, "method": options.method, "since": options.since, "status": options.status, "until": options.until }, headers: {  }, body: undefined, binary: false, paged: true });
+  }
+}
+
 class MailAppsAPI {
   constructor(c) { this.c = c; }
   mailApps() {
@@ -534,6 +541,13 @@ class PushAPI {
   }
 }
 
+class SearchAPI {
+  constructor(c) { this.c = c; }
+  search(options = {}) {
+    return request(this.c, "GET", `/search`, { query: { "q": options.q }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+}
+
 class SendingAPI {
   constructor(c) { this.c = c; }
   sending(options = {}) {
@@ -709,6 +723,7 @@ export class Envelope {
     this.inbox = new InboxAPI(c);
     this.inboxes = new InboxesAPI(c);
     this.labels = new LabelsAPI(c);
+    this.logs = new LogsAPI(c);
     this.mailApps = new MailAppsAPI(c);
     this.mailboxes = new MailboxesAPI(c);
     this.messages = new MessagesAPI(c);
@@ -718,6 +733,7 @@ export class Envelope {
     this.privacy = new PrivacyAPI(c);
     this.project = new ProjectAPI(c);
     this.push = new PushAPI(c);
+    this.search = new SearchAPI(c);
     this.sending = new SendingAPI(c);
     this.subaccounts = new SubaccountsAPI(c);
     this.suppressions = new SuppressionsAPI(c);
