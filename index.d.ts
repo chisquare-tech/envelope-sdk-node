@@ -126,6 +126,8 @@ export type EventType =
 
 export interface APIKeyRow { createdAt?: string; domainId?: string; id?: string; inboxIds?: unknown; lastUsedAt?: string; mode?: string; name?: string; parentId?: string; prefix?: string; revokedAt?: string; scope?: string; scopes?: unknown; subaccountId?: string; workspaceId?: string; }
 
+export interface APIRequest { createdAt?: string; durationMs?: number; errorCode?: string; id?: string; keyId?: string; method?: string; mode?: string; resourceId?: string; route?: string; status?: number; subaccountId?: string; }
+
 export interface AliasView { address?: string; createdAt?: string; firstSender?: string; flagged?: boolean; id?: string; killedAt?: string; label?: string; lastReceivedAt?: string; lastSender?: string; mailboxId?: string; origin?: string; receivedCount?: number; sendersSeen?: unknown; status?: string; tag?: string; }
 
 export interface Attachment { contentBase64?: string; contentId?: string; contentType?: string; filename?: string; }
@@ -184,7 +186,7 @@ export interface InboxSettings { autoReply?: AutoReply; forwarding?: Forwarding;
 
 export interface InboxView { address?: string; createdAt?: string; dailyLimit?: number; displayName?: string; domainId?: string; health?: InboxHealth; id?: string; localPart?: string; metadata?: unknown; sandbox?: boolean; }
 
-export interface IndexRow { auth?: unknown; deleted?: boolean; direction?: string; folder?: string; folderId?: string; from?: string; headerMessageId?: string; id?: string; inReplyTo?: string; labels?: unknown; mailboxId?: string; messageId?: string; receivedAt?: string; resurfaceAt?: string; rev?: number; seen?: boolean; simulated?: boolean; sizeBytes?: number; spamScore?: number; starred?: boolean; status?: string; subject?: string; surfacedAt?: string; tag?: string; threadId?: string; to?: unknown; trashedAt?: string; triageState?: string; updatedAt?: string; }
+export interface IndexRow { auth?: unknown; deleted?: boolean; direction?: string; folder?: string; folderId?: string; from?: string; headerMessageId?: string; id?: string; inReplyTo?: string; labels?: unknown; mailboxId?: string; messageId?: string; receivedAt?: string; resurfaceAt?: string; rev?: number; seen?: boolean; simulated?: boolean; sizeBytes?: number; spamScore?: number; starred?: boolean; status?: string; subject?: string; surfacedAt?: string; tag?: string; threadId?: string; to?: unknown; trackersBlocked?: number; trashedAt?: string; triageState?: string; updatedAt?: string; }
 
 export interface KeyReach { derived?: boolean; domainId?: string; id?: string; scopes?: string[]; }
 
@@ -203,6 +205,8 @@ export interface ParsedAttachment { contentType?: string; filename?: string; ind
 export interface PersonChoice { cohort?: number; deliveryEmail?: string; include?: boolean; sourceUser?: string; targetLocalPart?: string; }
 
 export interface Policy { aliasesEnabled?: boolean; assistantReadsMail?: boolean; clientAccess?: boolean; crmReadsMail?: boolean; readReceiptsAllowed?: boolean; recallEnabled?: boolean; retentionDays?: number; sendLimitPerDay?: number; spamSensitivity?: string; }
+
+export interface ProjectSearchResult { events?: EventRow[]; messages?: IndexRow[]; }
 
 export interface ProjectSending { dailyLimit?: number; pausedAt?: string; sentToday?: number; stage?: string; }
 
@@ -490,6 +494,11 @@ export declare class LabelsAPI {
   delete(id: string): Promise<unknown>;
 }
 
+export declare class LogsAPI {
+  /** List the requests your API keys made Newest first, kept 30 days: method, route (ids as placeholders, the first id in resourceId), status, error code and duration. Never bodies, headers, query strings or addresses; the dashboard's own requests are not recorded. Filter by status (2xx, 4xx, 5xx), method, key id and time (RFC 3339). Pass meta.nextCursor back as `cursor`. Scope logs:read. */
+  logs(options?: { cursor?: string; key?: string; limit?: number; method?: string; since?: string; status?: string; until?: string }): Promise<Page<APIRequest>>;
+}
+
 export declare class MailAppsAPI {
   /** Mail apps */
   mailApps(): Promise<unknown>;
@@ -671,6 +680,11 @@ export declare class PushAPI {
   unsubscribe(body: PushUnsubscribeRequest): Promise<unknown>;
 }
 
+export declare class SearchAPI {
+  /** Search the project's messages and events One box, newest first, up to 10 of each: a message or event id finds it; an address finds messages from or to it and events for that recipient; an event type (message.bounced) lists those events; other text matches message subjects. Messages need scope messages:read, events events:read; a key with one sees that part only. */
+  search(options?: { q?: string }): Promise<ProjectSearchResult>;
+}
+
 export declare class SendingAPI {
   /** Sending */
   sending(options?: { domain?: string; from?: string; groupBy?: string; inbox?: string; interval?: string; metric?: string; tag?: string; template?: string; to?: string }): Promise<unknown>;
@@ -793,6 +807,7 @@ export declare class Envelope {
   readonly inbox: InboxAPI;
   readonly inboxes: InboxesAPI;
   readonly labels: LabelsAPI;
+  readonly logs: LogsAPI;
   readonly mailApps: MailAppsAPI;
   readonly mailboxes: MailboxesAPI;
   readonly messages: MessagesAPI;
@@ -802,6 +817,7 @@ export declare class Envelope {
   readonly privacy: PrivacyAPI;
   readonly project: ProjectAPI;
   readonly push: PushAPI;
+  readonly search: SearchAPI;
   readonly sending: SendingAPI;
   readonly subaccounts: SubaccountsAPI;
   readonly suppressions: SuppressionsAPI;
