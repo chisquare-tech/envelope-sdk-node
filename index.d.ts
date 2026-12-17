@@ -63,6 +63,7 @@ export type EventType =
   | "thread.created"
   | "thread.updated"
   | "thread.archived"
+  | "privacy.erasure_completed"
   | "inbox.created"
   | "inbox.sending_paused"
   | "inbox.sending_resumed"
@@ -169,6 +170,8 @@ export interface DomainTrackingPatch { clicks?: boolean; opens?: boolean; }
 export interface DomainView { catchAllInboxId?: string; createdAt?: string; dkimRotatedAt?: string; dkimSelector?: string; dkimSelectorNext?: string; dnsRecords?: DNSRecord[]; domain?: string; id?: string; lastCheckedAt?: string; managed?: boolean; metadata?: unknown; movedTo?: string; receivingReady?: boolean; region?: string; sendingReady?: boolean; status?: string; subaccountId?: string; suspendedAt?: string; tracking?: DomainTracking; verifiedAt?: string; workspaceId?: string; }
 
 export interface DryRunEvent { data?: Record<string, unknown>; type?: string; }
+
+export interface ErasureRow { completedAt?: string; counts?: unknown; createdAt?: string; error?: string; id?: string; status?: string; subaccountId?: string; }
 
 export interface EventRow { chainDepth?: number; createdAt?: string; data?: unknown; id?: string; messageRef?: string; resourceId?: string; resourceType?: string; source?: string; sourceRef?: string; status?: string; subaccountId?: string; type?: string; workspaceId?: string; }
 
@@ -298,6 +301,7 @@ export type MigrationsCreateUploadRequest = { name?: string; size?: number; };
 export type PersonalClaimRequest = { displayName?: string; username?: string; };
 export type PersonalDeleteRequest = { confirm?: string; };
 export type PrivacyCreateAliasRequest = { label?: string; mailboxId?: string; tag?: string; };
+export type PrivacyCreateErasureRequest = { email?: string; };
 export type PrivacySetReceiptPrefRequest = { allow?: boolean; mailboxId?: string; sender?: string; };
 export type ProjectCreateKeyRequest = { domainId?: string; name?: string; scopes?: string[]; };
 export type PushSubscribeRequest = { endpoint?: string; keys?: { auth?: string; p256dh?: string; }; mailboxId?: string; };
@@ -646,6 +650,10 @@ export declare class PrivacyAPI {
   killAlias(id: string): Promise<AliasView>;
   /** Kill or revive an alias */
   reviveAlias(id: string): Promise<AliasView>;
+  /** Erase one person's data Starts erasing an email address from the project, or from the sub-account named by Envelope-Subaccount (a project's erasure covers its sub-accounts). In that scope the messages sent to or received from the address are deleted, including the stored copies of inbox mail, its drafts, test-mode captures and queued sends; the address leaves threads and is redacted in events a… */
+  createErasure(body: PrivacyCreateErasureRequest): Promise<ErasureRow>;
+  /** Get an erasure status is pending, running, completed or failed; counts says what was removed or redacted. Needs the privacy:write scope. */
+  getErasure(id: string): Promise<ErasureRow>;
   /** List read-receipt preferences */
   listReceiptPrefs(options?: { mailboxId?: string }): Promise<ReadReceiptPrefRow[]>;
   /** Allow or deny read receipts for a sender, an @domain, or * The default is deny: a sender learns that mail was opened only if allowed here. */

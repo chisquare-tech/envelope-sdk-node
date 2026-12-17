@@ -492,6 +492,12 @@ class PrivacyAPI {
   reviveAlias(id) {
     return request(this.c, "POST", `/privacy/aliases/${encodeURIComponent(id)}/revive`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
   }
+  createErasure(body) {
+    return request(this.c, "POST", `/privacy/erasures`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
+  }
+  getErasure(id) {
+    return request(this.c, "GET", `/privacy/erasures/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
   listReceiptPrefs(options = {}) {
     return request(this.c, "GET", `/privacy/read-receipts`, { query: { "mailboxId": options.mailboxId }, headers: {  }, body: undefined, binary: false, paged: false });
   }
