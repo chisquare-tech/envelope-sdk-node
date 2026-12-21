@@ -9,7 +9,7 @@
 //
 // The webhook needs a URL Envelope can reach. This script listens on
 // http://127.0.0.1:4242/webhooks; set ENVELOPE_WEBHOOK_URL to a public URL
-// that forwards there (a tunnel) when you run it against envelope.mx.
+// that forwards there (a tunnel) when you run it against onenvelope.com.
 // @ts-check
 import { createServer } from 'node:http';
 import { Envelope, verifyWebhook } from '../index.js';
