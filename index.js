@@ -3,7 +3,7 @@ import { request } from './runtime.js';
 
 export { EnvelopeError, WebhookVerificationError, verifyWebhook } from './runtime.js';
 
-export const DEFAULT_BASE_URL = "https://api.envelope.mx/v1";
+export const DEFAULT_BASE_URL = "https://api.onenvelope.com/v1";
 
 class ApikeysAPI {
   constructor(c) { this.c = c; }

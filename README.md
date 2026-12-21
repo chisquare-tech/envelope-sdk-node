@@ -35,4 +35,4 @@ A failed request raises an error carrying the HTTP status, the API's stable `cod
 
 The operations and types are generated from the API's OpenAPI document and event catalog (`openapi/v1.json`, `openapi/events.json` in envelope-gox-apps, `cmd/gensdk`). Do not edit generated files; regenerate them.
 
-Reference: https://envelope.mx/docs/api
+Reference: https://onenvelope.com/docs/api
