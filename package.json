@@ -6,9 +6,12 @@
   "main": "./index.js",
   "types": "./index.d.ts",
   "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
-  "files": ["index.js", "index.d.ts", "runtime.js", "README.md"],
+  "files": ["index.js", "index.d.ts", "runtime.js", "README.md", "LICENSE"],
+  "publishConfig": { "access": "public" },
+  "keywords": ["envelope", "email", "mail", "inbox", "webhooks", "api"],
+  "homepage": "https://onenvelope.com/docs",
   "engines": { "node": ">=18" },
   "scripts": { "test": "node --test test/*.test.js", "typecheck": "tsc -p tsconfig.json" },
   "license": "MIT",
-  "repository": "github:chisquare-tech/envelope-sdk-node"
+  "repository": { "type": "git", "url": "git+https://github.com/chisquare-tech/envelope-sdk-node.git" }
 }

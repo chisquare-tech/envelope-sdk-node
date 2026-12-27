@@ -118,6 +118,7 @@ export type EventType =
   | "member.joined"
   | "member.role_changed"
   | "member.removed"
+  | "member.restored"
   | "migration.started"
   | "migration.mailbox_completed"
   | "migration.mailbox_blocked"
