@@ -237,6 +237,39 @@ class InboxesAPI {
   delete(id) {
     return request(this.c, "DELETE", `/inboxes/${encodeURIComponent(id)}`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
   }
+  listBlockedSenders(id) {
+    return request(this.c, "GET", `/inboxes/${encodeURIComponent(id)}/blocked-senders`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  blockSender(id, body) {
+    return request(this.c, "POST", `/inboxes/${encodeURIComponent(id)}/blocked-senders`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
+  }
+  unblockSender(id, options = {}) {
+    return request(this.c, "DELETE", `/inboxes/${encodeURIComponent(id)}/blocked-senders`, { query: { "address": options.address }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  listFilters(id) {
+    return request(this.c, "GET", `/inboxes/${encodeURIComponent(id)}/filters`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  createFilter(id, body) {
+    return request(this.c, "POST", `/inboxes/${encodeURIComponent(id)}/filters`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
+  }
+  updateFilter(id, filterId, body) {
+    return request(this.c, "PUT", `/inboxes/${encodeURIComponent(id)}/filters/${encodeURIComponent(filterId)}`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
+  }
+  deleteFilter(id, filterId) {
+    return request(this.c, "DELETE", `/inboxes/${encodeURIComponent(id)}/filters/${encodeURIComponent(filterId)}`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  listReplyTemplates(id) {
+    return request(this.c, "GET", `/inboxes/${encodeURIComponent(id)}/reply-templates`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
+  createReplyTemplate(id, body) {
+    return request(this.c, "POST", `/inboxes/${encodeURIComponent(id)}/reply-templates`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
+  }
+  updateReplyTemplate(id, templateId, body) {
+    return request(this.c, "PUT", `/inboxes/${encodeURIComponent(id)}/reply-templates/${encodeURIComponent(templateId)}`, { query: {  }, headers: {  }, body: body, binary: false, paged: false });
+  }
+  deleteReplyTemplate(id, templateId) {
+    return request(this.c, "DELETE", `/inboxes/${encodeURIComponent(id)}/reply-templates/${encodeURIComponent(templateId)}`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
+  }
   resumeSending(id) {
     return request(this.c, "POST", `/inboxes/${encodeURIComponent(id)}/sending/resume`, { query: {  }, headers: {  }, body: undefined, binary: false, paged: false });
   }

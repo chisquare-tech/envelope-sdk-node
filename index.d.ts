@@ -145,7 +145,9 @@ export interface BatchItem { error?: BatchError; index?: number; result?: SendRe
 
 export interface BatchMessage { attachments?: Attachment[]; bcc?: string[]; cc?: string[]; from?: string; fromName?: string; headers?: Record<string, string>; html?: string; idempotencyKey?: string; inReplyTo?: string; locale?: string; sendAt?: string; signature?: boolean; subject?: string; templateId?: string; text?: string; threadId?: string; to?: string[]; trackClicks?: boolean; trackOpens?: boolean; variables?: Record<string, unknown>; }
 
-export interface BodyView { attachments?: ParsedAttachment[]; cc?: string[]; date?: string; from?: string[]; html?: string; id?: string; imagesLoaded?: boolean; linksUnwrapped?: number; messageId?: string; remoteImages?: number; subject?: string; text?: string; to?: string[]; trackersBlocked?: TrackerBlock[]; truncated?: boolean; trust?: TrustView; unsubscribe?: string; }
+export interface BlockedSender { address?: string; createdAt?: string; }
+
+export interface BodyView { attachments?: ParsedAttachment[]; cc?: string[]; date?: string; from?: string[]; html?: string; id?: string; imagesLoaded?: boolean; linksUnwrapped?: number; messageId?: string; remoteImages?: number; replyTo?: string[]; subject?: string; text?: string; to?: string[]; trackersBlocked?: TrackerBlock[]; truncated?: boolean; trust?: TrustView; unsubscribe?: string; }
 
 export interface BrandView { createdAt?: string; dkimSelector?: string; dmarcRua?: string; domain?: string; lastCheckedAt?: string; noticeSender?: string; noticeTemplates?: unknown; records?: DNSRecord[]; status?: string; updatedAt?: string; verifiedAt?: string; }
 
@@ -175,11 +177,17 @@ export interface ErasureRow { completedAt?: string; counts?: unknown; createdAt?
 
 export interface EventRow { chainDepth?: number; createdAt?: string; data?: unknown; id?: string; messageRef?: string; resourceId?: string; resourceType?: string; source?: string; sourceRef?: string; status?: string; subaccountId?: string; type?: string; workspaceId?: string; }
 
+export interface Filter { actions?: FilterActions; createdAt?: string; enabled?: boolean; id?: string; mailboxId?: string; match?: FilterMatch; }
+
+export interface FilterActions { archive?: boolean; forward?: boolean; labels?: string[]; markRead?: boolean; star?: boolean; trash?: boolean; }
+
+export interface FilterMatch { from?: string; subject?: string; to?: string; }
+
 export interface FolderChoice { exclude?: boolean; sourcePath?: string; sourceUser?: string; target?: string; }
 
 export interface FolderView { count?: number; createdAt?: string; id?: string; inboxId?: string; name?: string; system?: boolean; unread?: number; }
 
-export interface Forwarding { state?: string; to?: string; }
+export interface Forwarding { onlyFiltered?: boolean; state?: string; to?: string; }
 
 export interface HostingLimits { domains?: number; mailboxes?: number; }
 
@@ -189,7 +197,7 @@ export interface InboxSettings { autoReply?: AutoReply; forwarding?: Forwarding;
 
 export interface InboxView { address?: string; createdAt?: string; dailyLimit?: number; displayName?: string; domainId?: string; health?: InboxHealth; id?: string; localPart?: string; metadata?: unknown; sandbox?: boolean; }
 
-export interface IndexRow { auth?: unknown; deleted?: boolean; direction?: string; folder?: string; folderId?: string; from?: string; headerMessageId?: string; id?: string; inReplyTo?: string; labels?: unknown; mailboxId?: string; messageId?: string; receivedAt?: string; resurfaceAt?: string; rev?: number; seen?: boolean; simulated?: boolean; sizeBytes?: number; spamScore?: number; starred?: boolean; status?: string; subject?: string; surfacedAt?: string; tag?: string; threadId?: string; to?: unknown; trackersBlocked?: number; trashedAt?: string; triageState?: string; updatedAt?: string; }
+export interface IndexRow { auth?: unknown; deleted?: boolean; direction?: string; folder?: string; folderId?: string; from?: string; fromName?: string; headerFrom?: string; headerMessageId?: string; id?: string; inReplyTo?: string; labels?: unknown; mailboxId?: string; messageId?: string; muted?: boolean; receivedAt?: string; resurfaceAt?: string; rev?: number; seen?: boolean; sendAt?: string; simulated?: boolean; sizeBytes?: number; spamScore?: number; starred?: boolean; status?: string; subject?: string; surfacedAt?: string; tag?: string; threadId?: string; to?: unknown; trackersBlocked?: number; trashedAt?: string; triageState?: string; updatedAt?: string; }
 
 export interface KeyReach { derived?: boolean; domainId?: string; id?: string; scopes?: string[]; }
 
@@ -207,7 +215,7 @@ export interface ParsedAttachment { contentType?: string; filename?: string; ind
 
 export interface PersonChoice { cohort?: number; deliveryEmail?: string; include?: boolean; sourceUser?: string; targetLocalPart?: string; }
 
-export interface Policy { aliasesEnabled?: boolean; assistantReadsMail?: boolean; clientAccess?: boolean; crmReadsMail?: boolean; readReceiptsAllowed?: boolean; recallEnabled?: boolean; retentionDays?: number; sendLimitPerDay?: number; spamSensitivity?: string; }
+export interface Policy { aliasesEnabled?: boolean; assistantReadsMail?: boolean; clientAccess?: boolean; readReceiptsAllowed?: boolean; recallEnabled?: boolean; retentionDays?: number; sendLimitPerDay?: number; spamSensitivity?: string; }
 
 export interface ProjectSearchResult { events?: EventRow[]; messages?: IndexRow[]; }
 
@@ -220,6 +228,8 @@ export interface ReadReceiptPrefRow { allow?: boolean; id?: string; mailboxId?: 
 export interface RenderedTemplate { html?: string; locale?: string; missing?: string[]; subject?: string; text?: string; version?: number; }
 
 export interface ReplayResult { queued?: number; }
+
+export interface ReplyTemplate { html?: string; id?: string; mailboxId?: string; name?: string; text?: string; updatedAt?: string; }
 
 export interface SendResult { id?: string; recipients?: string[]; sendAt?: string; status?: string; suppressed?: string[]; threadId?: string; }
 
@@ -272,15 +282,20 @@ export type DomainsCreateMailboxRequest = { displayName?: string; localPart?: st
 export type DomainsCreateCredentialRequest = { label?: string; };
 export type DomainsMoveRequest = { to?: string; };
 export type DomainsUpdatePolicyRequest = { dailyQuota?: number; maxMessageBytes?: number; retentionDays?: number; spamQuarantineThreshold?: number; spamRejectThreshold?: number; };
-export type DraftsSaveDraftRequest = { attachments?: Attachment[]; cc?: string[]; inReplyTo?: string; mailboxId?: string; replaces?: string; subject?: string; text?: string; to?: string[]; };
+export type DraftsSaveDraftRequest = { attachments?: Attachment[]; cc?: string[]; html?: string; inReplyTo?: string; mailboxId?: string; replaces?: string; subject?: string; text?: string; to?: string[]; };
 export type FoldersCreateRequest = { inboxId?: string; name?: string; };
 export type FoldersUpdateRequest = { name?: string; };
-export type InboxUpdateRequest = { folder?: string; labels?: string[]; resurfaceAt?: string; seen?: boolean; starred?: boolean; triageState?: string; };
+export type InboxUpdateRequest = { folder?: string; labels?: string[]; muted?: boolean; resurfaceAt?: string; seen?: boolean; starred?: boolean; triageState?: string; };
 export type InboxesCreateRequest = { dailyLimit?: number; displayName?: string; domainId?: string; localPart?: string; metadata?: Record<string, unknown>; };
 export type InboxesBulkRequest = { domainId?: string; localParts?: string[]; };
 export type InboxesUpdatePutRequest = { dailyLimit?: number; displayName?: string; metadata?: Record<string, unknown>; };
 export type InboxesUpdateRequest = { dailyLimit?: number; displayName?: string; metadata?: Record<string, unknown>; };
-export type InboxesUpdateSettingRequest = { autoReply?: AutoReply; forwardTo?: string; signatureHtml?: string; signatureText?: string; };
+export type InboxesBlockSenderRequest = { address?: string; };
+export type InboxesCreateFilterRequest = { actions?: FilterActions; enabled?: boolean; match?: FilterMatch; };
+export type InboxesUpdateFilterRequest = { actions?: FilterActions; enabled?: boolean; match?: FilterMatch; };
+export type InboxesCreateReplyTemplateRequest = { html?: string; name?: string; text?: string; };
+export type InboxesUpdateReplyTemplateRequest = { html?: string; name?: string; text?: string; };
+export type InboxesUpdateSettingRequest = { autoReply?: AutoReply; forwardOnlyFiltered?: boolean; forwardTo?: string; signatureHtml?: string; signatureText?: string; };
 export type InboxesSimulateRequest = { attachments?: Attachment[]; from?: string; fromName?: string; html?: string; inReplyTo?: string; references?: string[]; subject?: string; text?: string; };
 export type LabelsCreateRequest = { color?: string; description?: string; mailboxId?: string; name?: string; };
 export type LabelsUpdateRequest = { color?: string; description?: string; name?: string; };
@@ -477,6 +492,28 @@ export declare class InboxesAPI {
   update(id: string, body: InboxesUpdateRequest): Promise<InboxView>;
   /** Get (inboxes:read) or delete (inboxes:write) an inbox GET returns health: the inbox's last 7 days of sending (sent, delivered, bounced, complained, their rates, sentToday) and whether its sending is paused, with the reason. */
   delete(id: string): Promise<InboxView>;
+  /** List the senders an inbox blocks */
+  listBlockedSenders(id: string): Promise<BlockedSender[]>;
+  /** Block a sender Mail from the address goes to Spam as it arrives: it is not filtered, forwarded, answered or notified. Mail already received stays where it is. */
+  blockSender(id: string, body: InboxesBlockSenderRequest): Promise<BlockedSender>;
+  /** Unblock a sender */
+  unblockSender(id: string, options?: { address?: string }): Promise<Record<string, boolean>>;
+  /** List an inbox's filters */
+  listFilters(id: string): Promise<Filter[]>;
+  /** Add a filter to an inbox Applies to mail that arrives from now on, never to spam. Every match field that is set must be contained in the message's (case is ignored). Every filter that matches applies. forward sends the message to the inbox's forwarding address once that address has confirmed. */
+  createFilter(id: string, body: InboxesCreateFilterRequest): Promise<Filter>;
+  /** Replace a filter */
+  updateFilter(id: string, filterId: string, body: InboxesUpdateFilterRequest): Promise<Filter>;
+  /** Delete a filter Mail the filter already handled stays as it is. */
+  deleteFilter(id: string, filterId: string): Promise<unknown>;
+  /** List an inbox's reply templates */
+  listReplyTemplates(id: string): Promise<ReplyTemplate[]>;
+  /** Create a reply template */
+  createReplyTemplate(id: string, body: InboxesCreateReplyTemplateRequest): Promise<ReplyTemplate>;
+  /** Replace a reply template */
+  updateReplyTemplate(id: string, templateId: string, body: InboxesUpdateReplyTemplateRequest): Promise<ReplyTemplate>;
+  /** Delete a reply template */
+  deleteReplyTemplate(id: string, templateId: string): Promise<Record<string, boolean>>;
   /** Resume an inbox's sending An inbox whose bounces or complaints run high is paused (inbox.sending_paused); check its list, then resume it here. A second pause within 7 days answers 403 support_required: support resumes it. Scope inboxes:write. */
   resumeSending(id: string): Promise<InboxView>;
   /** Get an inbox's settings */
